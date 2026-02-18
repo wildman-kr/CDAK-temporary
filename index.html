@@ -112,20 +112,26 @@
     </div>
   </section>
 
+
   <section id="latest-news" class="py-20 bg-white scroll-mt-24">
     <div class="container mx-auto px-4">
       <h2 class="text-3xl font-bold text-center mb-16">공지 및 새 소식</h2>
 
+      <!-- 소식 없음 메시지 -->
+      <div class="text-center py-16">
+        <div class="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-full mb-6">
+          <i class="ri-information-line text-gray-400 text-4xl"></i>
+        </div>
+        <p class="text-xl text-gray-500 mb-2">현재 등록된 소식이 없습니다</p>
+        <p class="text-sm text-gray-400">새로운 소식이 등록되면 이곳에 표시됩니다</p>
+      </div>
+
+      <!-- 주석처리된 뉴스 카드 1 -->
+      <!--
       <div class="news-grid">
-        <!-- 뉴스 카드 1 -->
         <article class="bg-white rounded-lg shadow-lg overflow-hidden">
           <figure class="w-full">
-            <img
-              src="images/2025-11-PDI_CCI_poster.png"
-              alt="진로구성면담(CCI) 훈련 프로그램 (2차)"
-              loading="lazy"
-              class="w-full object-cover"
-            >
+            ![진로구성면담(CCI) 훈련 프로그램 (2차)](images/2025-11-PDI_CCI_poster.png)
           </figure>
           <div class="p-6">
             <span class="text-sm text-primary">2025-10-24</span>
@@ -146,7 +152,6 @@
               💰 <strong>참가비용:</strong> 35만원 (회원 또는 회원 추천 시 30만원)
             </p>
 
-            <!-- 참가신청 버튼 -->
             <a href="https://naver.me/ID3IThQg"
                target="_blank"
                rel="noopener noreferrer"
@@ -156,6 +161,7 @@
           </div>
         </article>
       </div>
+      -->
 
       <!-- (선택) 더보기 버튼 -->
       <!--
@@ -166,20 +172,50 @@
     </div>
   </section>
 
+
   <section id="past-events" class="py-20 bg-white scroll-mt-24">
     <div class="container mx-auto px-4">
       <h2 class="text-3xl font-bold text-center mb-16">지난 행사</h2>
 
       <div class="news-grid">
-        <!-- 지난 행사 카드 -->
+        <!-- 지난 행사 카드 1 - CCI 훈련 프로그램 -->
         <article class="bg-white rounded-lg shadow-lg overflow-hidden">
           <figure class="w-full">
-            <img
-              src="images/2025-11-Seminar_poster.jpg"
-              alt="2025년 11월 제4회 정기세미나 포스터"
-              loading="lazy"
-              class="w-full object-cover"
-            >
+            ![진로구성면담(CCI) 훈련 프로그램 (2차)](images/2025-11-PDI_CCI_poster.png)
+          </figure>
+          <div class="p-6">
+            <span class="text-sm text-gray-500">2025-10-24</span>
+            <h3 class="text-xl font-semibold mt-2 flex items-center gap-2">
+              진로구성면담(CCI) 훈련 프로그램(2차) 참가자 모집
+              <span class="px-2 py-0.5 text-xs rounded-full bg-gray-200 text-gray-700">
+                종료
+              </span>
+            </h3>
+
+            <p class="text-gray-600 mt-2 whitespace-pre-line">
+              관련: 커리어개발 전문가 교육과정 (Professional Development Institute, PDI)
+              
+              한국커리어개발협회 주관 전문성 역량 강화 프로그램으로 두 번째 진로구성면담 훈련 프로그램을 진행했습니다. 진로구성면담(Career Construction Interview, CCI)은 구성주의 진로상담의 최고 권위자인 Mark Savickas 박사가 제안한 라이프-디자인 이론에서 핵심적인 상담 방법이자 절차로, 다섯 가지 질문을 통해 내담자의 변화를 실천으로 이끌어낼 수 있는 기법입니다.
+
+              🧩 <strong>프로그램 일정 (오프라인 1회 + 온라인 2회; 총 3회)</strong>  
+              📅 오프라인 워크숍: 2025.11.25.(토) 10:00~18:00  
+              💻 온라인 수퍼비전/사례미팅 2회: 2025.12.13.(토), 12.20.(토)
+
+              👥 <strong>모집인원:</strong> 12명 이내 (8명 이상 신청 시 운영)  
+              ⏰ <strong>신청기간:</strong> ~ 2025.11.23. 자정까지 <span class="text-xs text-red-500">(종료)</span>  
+              💰 <strong>참가비용:</strong> 35만원 (회원 또는 회원 추천 시 30만원)
+            </p>
+
+            <div class="mt-4 inline-block px-5 py-2 border border-gray-300 text-gray-500 rounded-lg cursor-default">
+              신청 종료
+            </div>
+          </div>
+        </article>
+
+        <!-- 지난 행사 카드 2 - 정기세미나 -->
+        <article class="bg-white rounded-lg shadow-lg overflow-hidden">
+          <figure class="w-full">
+            ![2025년 11월 제4회 정기세미나 포스터](images/2025-11-Seminar_poster.jpg)
           </figure>
           <div class="p-6">
             <span class="text-sm text-gray-500">2025-10-13</span>
@@ -212,6 +248,7 @@
       </div>
     </div>
   </section>
+
 
   <section id="about" class="py-20 bg-white">
     <div class="container mx-auto px-4">
