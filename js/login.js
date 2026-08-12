@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const form = document.querySelector('#login-form');
   const message = document.querySelector('#login-message');
   const submitButton = form.querySelector('button[type="submit"]');
+  const logoutButton = document.querySelector('#logout-button');
 
   function showError(text) {
     message.textContent = text;
@@ -12,6 +13,45 @@ document.addEventListener('DOMContentLoaded', function() {
     return error.code === 'email_not_confirmed'
       || /email not confirmed/i.test(error.message);
   }
+
+  function getSafeReturnUrl() {
+    const returnTo = new URLSearchParams(window.location.search).get('returnTo');
+    if (!returnTo) {
+      return 'index.html';
+    }
+
+    try {
+      const target = new URL(returnTo, window.location.href);
+      return target.origin === window.location.origin ? target.href : 'index.html';
+    } catch (error) {
+      return 'index.html';
+    }
+  }
+
+  function updateLogoutButton(session) {
+    logoutButton.classList.toggle('hidden', !session);
+  }
+
+  window.supabaseClient.auth.getSession().then(function({ data }) {
+    updateLogoutButton(data.session);
+  });
+
+  window.supabaseClient.auth.onAuthStateChange(function(event, session) {
+    updateLogoutButton(session);
+  });
+
+  logoutButton.addEventListener('click', async function() {
+    logoutButton.disabled = true;
+
+    const { error } = await window.supabaseClient.auth.signOut();
+    if (error) {
+      showError('로그아웃 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+      logoutButton.disabled = false;
+      return;
+    }
+
+    window.location.href = 'index.html';
+  });
 
   form.addEventListener('submit', async function(event) {
     event.preventDefault();
@@ -45,7 +85,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
       }
 
-      window.location.href = 'index.html';
+      window.location.href = getSafeReturnUrl();
     } catch (error) {
       showError('로그인 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
     } finally {
