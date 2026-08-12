@@ -8,14 +8,22 @@ document.addEventListener('DOMContentLoaded', function() {
   const divisionStatus = document.querySelector('#division-status');
   const divisionDescriptions = document.querySelector('#division-descriptions');
   const formMessage = document.querySelector('#form-message');
+  const duplicateEmailActions = document.querySelector('#duplicate-email-actions');
+  const signupSuccess = document.querySelector('#signup-success');
   const submitButton = form.querySelector('button[type="submit"]');
   const mobilePhonePattern = /^01[016789]\d{7,8}$/;
 
   function showFormMessage(message, type) {
     formMessage.textContent = message;
+    duplicateEmailActions.classList.add('hidden');
     formMessage.className = type === 'error'
       ? 'rounded-lg bg-red-50 p-4 text-sm text-red-700'
       : 'rounded-lg bg-blue-50 p-4 text-sm text-blue-900';
+  }
+
+  function showDuplicateEmailMessage() {
+    showFormMessage('이미 가입된 이메일입니다. 로그인하거나 비밀번호 찾기를 이용해 주세요.', 'error');
+    duplicateEmailActions.classList.remove('hidden');
   }
 
   function validatePhone() {
@@ -132,6 +140,7 @@ document.addEventListener('DOMContentLoaded', function() {
         email,
         password,
         options: {
+          emailRedirectTo: new URL('signup-complete.html', window.location.href).href,
           data: {
             name: formData.get('name').trim(),
             affiliation: formData.get('affiliation').trim(),
@@ -145,11 +154,25 @@ document.addEventListener('DOMContentLoaded', function() {
       });
 
       if (authError) {
+        const isDuplicateError = authError.code === 'user_already_exists'
+          || authError.code === 'email_exists'
+          || /already (registered|exists)|user already/i.test(authError.message);
+
+        if (isDuplicateError) {
+          showDuplicateEmailMessage();
+          return;
+        }
+
         throw authError;
       }
 
       if (!authData.user) {
         throw new Error('가입 사용자 정보를 확인할 수 없습니다.');
+      }
+
+      if (Array.isArray(authData.user.identities) && authData.user.identities.length === 0) {
+        showDuplicateEmailMessage();
+        return;
       }
 
       authUserCreated = true;
@@ -160,7 +183,8 @@ document.addEventListener('DOMContentLoaded', function() {
         card.classList.remove('border-blue-500', 'bg-blue-50');
         card.classList.add('border-gray-200', 'bg-gray-50');
       });
-      showFormMessage('가입 신청이 완료되었습니다. 이메일로 전송된 인증 링크를 확인해 주세요. 이메일 인증 전에는 로그인할 수 없습니다.', 'info');
+      form.classList.add('hidden');
+      signupSuccess.classList.remove('hidden');
     } catch (error) {
       showFormMessage(error.message || '가입 처리 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.', 'error');
     } finally {
