@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>회원가입 안내 | 한국커리어개발협회</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900">
+  <header class="sticky top-0 z-50 w-full bg-white shadow-sm">
+    <div class="container mx-auto px-4">
+      <div class="flex h-16 items-center justify-between">
+        <div class="flex items-center space-x-4">
+          <a href="index.html" class="h-12">
+            <img src="https://static.readdy.ai/image/6cd4135abdfb67e2a873a33c17c7f2d0/10bc489db0a3d6cf4bf0e4b02a24a7ee.png" alt="CDAK Logo" class="h-full">
+          </a>
+          <span class="hidden text-gray-600 md:inline">한국커리어개발협회</span>
+        </div>
+        <nav class="hidden items-center space-x-8 xl:flex" aria-label="홈페이지 메뉴">
+          <a href="index.html#latest-news" class="text-gray-600 hover:text-[#0066CC]">공지 및 새 소식</a>
+          <a href="index.html#past-events" class="text-gray-600 hover:text-[#0066CC]">지난 행사</a>
+          <a href="index.html#about" class="text-gray-600 hover:text-[#0066CC]">소개</a>
+          <a href="index.html#services" class="text-gray-600 hover:text-[#0066CC]">서비스</a>
+          <a href="index.html#greeting" class="text-gray-600 hover:text-[#0066CC]">인사말</a>
+          <a href="index.html#history" class="text-gray-600 hover:text-[#0066CC]">설립과정</a>
+          <a href="index.html#orgchart" class="text-gray-600 hover:text-[#0066CC]">조직도</a>
+          <a href="login.html" class="text-gray-600 hover:text-[#0066CC]">로그인</a>
+        </nav>
+        <a href="index.html" class="inline-flex h-10 items-center justify-center text-sm font-medium text-gray-600 hover:text-[#0066CC] xl:hidden">
+          <i class="ri-home-line mr-1" aria-hidden="true"></i>홈으로
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="border-b border-blue-100 bg-gradient-to-br from-blue-50 to-white">
+      <div class="container mx-auto px-4 pb-20 pt-20 text-center md:pb-24 md:pt-24">
+        <span class="mt-1 inline-flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#0066CC] shadow-sm md:mt-2">
+          <i class="ri-user-add-line text-3xl" aria-hidden="true"></i>
+        </span>
+        <h1 class="mt-7 text-3xl font-bold md:text-4xl">회원가입 안내</h1>
+        <p class="mx-auto mt-5 max-w-2xl leading-7 text-gray-600">한국커리어개발협회(CDAK)의 회원종류, 회비, 회원혜택 및 가입절차를 안내합니다.</p>
+      </div>
+    </section>
+
+    <div class="container mx-auto max-w-6xl space-y-16 px-4 py-16">
+      <section aria-labelledby="membership-types-title">
+        <div class="mb-8 text-center">
+          <p class="text-sm font-semibold text-[#0066CC]">MEMBERSHIP</p>
+          <h2 id="membership-types-title" class="mt-2 text-2xl font-bold md:text-3xl">회원 종류</h2>
+        </div>
+        <div class="grid gap-6 md:grid-cols-2">
+          <article class="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-[#0066CC]"><i class="ri-user-line text-xl" aria-hidden="true"></i></span>
+              <h3 class="text-xl font-bold">1. 보통회원</h3>
+            </div>
+            <p class="mt-5 leading-7 text-gray-600">당해연도 연회비를 납부한 개인회원입니다.<br>협회 정관에 따른 회원의 권리와 의무를 가지며,<br>총회에서 선거권과 피선거권을 가집니다.</p>
+            <p class="mt-auto pt-6 text-2xl font-bold text-[#0066CC]">연회비 30,000원</p>
+          </article>
+
+          <article class="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-[#0066CC]"><i class="ri-building-line text-xl" aria-hidden="true"></i></span>
+              <h3 class="text-xl font-bold">2. 기관회원</h3>
+            </div>
+            <p class="mt-5 leading-7 text-gray-600">기관 대표자가 먼저 개인회원으로 가입한 후 기관회원 가입을 진행합니다.<br>대표자를 포함하여 최대 5명까지 기관회원에 따른 회원 혜택을 이용할 수 있습니다.</p>
+            <p class="mt-auto pt-6 text-2xl font-bold text-[#0066CC]">연회비 1,000,000원</p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="benefits-title">
+        <div class="mb-8 text-center">
+          <p class="text-sm font-semibold text-[#0066CC]">BENEFITS</p>
+          <h2 id="benefits-title" class="mt-2 text-2xl font-bold md:text-3xl">회원 혜택</h2>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div class="rounded-2xl bg-white p-6 shadow-sm md:p-8">
+            <h3 class="flex items-center text-lg font-bold"><i class="ri-gift-line mr-2 text-[#0066CC]" aria-hidden="true"></i>공통 혜택</h3>
+            <ul class="mt-5 space-y-3 text-gray-600">
+              <li class="flex gap-3"><i class="ri-check-line mt-1 text-[#0066CC]" aria-hidden="true"></i><span>컨퍼런스·세미나·워크숍 참가비 할인</span></li>
+              <li class="flex gap-3"><i class="ri-check-line mt-1 text-[#0066CC]" aria-hidden="true"></i><span>자격 및 훈련과정 참가비 할인</span></li>
+              <li class="flex gap-3"><i class="ri-check-line mt-1 text-[#0066CC]" aria-hidden="true"></i><span>뉴스레터 등 협회 소식지 제공</span></li>
+              <li class="flex gap-3"><i class="ri-check-line mt-1 text-[#0066CC]" aria-hidden="true"></i><span>회원 전용 콘텐츠 제공</span></li>
+            </ul>
+            <p class="mt-6 rounded-lg bg-blue-50 p-4 text-sm leading-6 text-blue-900">보통회원은 정관에 따라 총회에서 선거권과 피선거권을 가집니다.</p>
+          </div>
+
+          <div class="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm md:p-8">
+            <h3 class="flex items-center text-lg font-bold"><i class="ri-building-2-line mr-2 text-[#0066CC]" aria-hidden="true"></i>기관회원 추가 혜택</h3>
+            <ul class="mt-5 space-y-3 text-gray-600">
+              <li class="flex gap-3"><i class="ri-check-line mt-1 text-[#0066CC]" aria-hidden="true"></i><span>당해연도 CDAK 홈페이지 기관 로고 및 기관정보 노출</span></li>
+              <li class="flex gap-3"><i class="ri-check-line mt-1 text-[#0066CC]" aria-hidden="true"></i><span>컨퍼런스 등 협회 행사 프로그램북에 기관회원으로 안내</span></li>
+              <li class="flex gap-3"><i class="ri-check-line mt-1 text-[#0066CC]" aria-hidden="true"></i><span>대표자를 포함하여 최대 5명까지 기관회원에 따른 회원 혜택 이용</span></li>
+            </ul>
+            <p class="mt-6 rounded-lg bg-gray-50 p-4 text-sm leading-6 text-gray-600">기관회원 제도는 컨퍼런스 등 개별 행사의 협찬·후원과는 별개의 제도입니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="fees-title">
+        <div class="mb-8 text-center">
+          <p class="text-sm font-semibold text-[#0066CC]">FEES</p>
+          <h2 id="fees-title" class="mt-2 text-2xl font-bold md:text-3xl">회비 안내</h2>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div class="rounded-lg border border-gray-200 bg-white px-3 py-4 text-center"><p class="text-sm font-semibold">보통회원</p><p class="mt-1 text-lg font-bold text-[#0066CC]">연 30,000원</p></div>
+          <div class="rounded-lg border border-gray-200 bg-white px-3 py-4 text-center"><p class="text-sm font-semibold">기관회원</p><p class="mt-1 text-lg font-bold text-[#0066CC]">연 1,000,000원</p></div>
+          <div class="rounded-lg border border-gray-200 bg-white px-3 py-4 text-center"><p class="text-sm font-semibold">입회비</p><p class="mt-1 text-lg font-bold text-[#0066CC]">없음</p></div>
+        </div>
+        <div class="mt-6 grid gap-4 md:grid-cols-2">
+          <div class="rounded-xl bg-white p-5 text-sm leading-6 text-gray-600 shadow-sm">
+            <p class="font-semibold text-gray-900">입회비 안내</p>
+            <p class="mt-2">현재 이사회 결정에 따라 별도의 입회비는 없습니다.</p>
+          </div>
+          <div class="rounded-xl bg-white p-5 text-sm leading-6 text-gray-600 shadow-sm">
+            <p class="font-semibold text-gray-900">연회비 적용기간</p>
+            <p class="mt-2">연회비는 매년 1월 1일부터 12월 31일까지를 기준으로 합니다.<br>연도 중 가입하는 경우에도 해당 연도의 연회비가 적용됩니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="rounded-2xl border border-amber-200 bg-amber-50 p-6 md:p-8" aria-labelledby="associate-member-title">
+        <div class="flex items-start gap-4">
+          <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-amber-700"><i class="ri-information-line text-xl" aria-hidden="true"></i></span>
+          <div>
+            <h2 id="associate-member-title" class="text-xl font-bold text-amber-950">준회원 안내</h2>
+            <p class="mt-3 leading-7 text-amber-950">당해연도 연회비를 납부하지 않은 개인회원은 홈페이지상 ‘준회원’으로 표기됩니다.<br>준회원은 보통회원의 권리를 가지지 않으며,<br>특히 총회에서의 선거권과 피선거권이 부여되지 않습니다.</p>
+          </div>
+        </div>
+      </aside>
+
+      <section aria-labelledby="process-title">
+        <div class="mb-8 text-center">
+          <p class="text-sm font-semibold text-[#0066CC]">PROCESS</p>
+          <h2 id="process-title" class="mt-2 text-2xl font-bold md:text-3xl">회원가입 절차</h2>
+        </div>
+
+        <div class="rounded-2xl bg-white p-6 shadow-sm md:p-8">
+          <h3 class="text-lg font-bold">개인회원</h3>
+          <div class="mt-6 flex flex-col items-stretch gap-3 lg:flex-row lg:items-center">
+            <div class="flex-1 rounded-xl bg-blue-50 p-4 text-center font-semibold"><span class="mb-2 block text-sm text-[#0066CC]">01</span>회원가입</div>
+            <i class="ri-arrow-down-line self-center text-xl text-gray-300 lg:rotate-[-90deg]" aria-hidden="true"></i>
+            <div class="flex-1 rounded-xl bg-blue-50 p-4 text-center font-semibold"><span class="mb-2 block text-sm text-[#0066CC]">02</span>이메일 인증</div>
+            <i class="ri-arrow-down-line self-center text-xl text-gray-300 lg:rotate-[-90deg]" aria-hidden="true"></i>
+            <div class="flex-1 rounded-xl bg-blue-50 p-4 text-center font-semibold"><span class="mb-2 block text-sm text-[#0066CC]">03</span>로그인</div>
+            <i class="ri-arrow-down-line self-center text-xl text-gray-300 lg:rotate-[-90deg]" aria-hidden="true"></i>
+            <div class="flex-1 rounded-xl bg-blue-50 p-4 text-center font-semibold"><span class="mb-2 block text-sm text-[#0066CC]">04</span>회비 납부</div>
+            <i class="ri-arrow-down-line self-center text-xl text-gray-300 lg:rotate-[-90deg]" aria-hidden="true"></i>
+            <div class="flex-1 rounded-xl bg-blue-50 p-4 text-center font-semibold"><span class="mb-2 block text-sm text-[#0066CC]">05</span>보통회원</div>
+          </div>
+        </div>
+
+        <div class="mt-6 rounded-2xl bg-white p-6 shadow-sm md:p-8">
+          <h3 class="text-lg font-bold">기관회원</h3>
+          <div class="mt-6 flex flex-col items-stretch gap-3 lg:flex-row lg:items-center">
+            <div class="flex-1 rounded-xl bg-gray-50 p-4 text-center text-sm font-semibold"><span class="mb-2 block text-xs text-[#0066CC]">01</span>대표자 개인회원 가입</div>
+            <i class="ri-arrow-down-line self-center text-xl text-gray-300 lg:rotate-[-90deg]" aria-hidden="true"></i>
+            <div class="flex-1 rounded-xl bg-gray-50 p-4 text-center text-sm font-semibold"><span class="mb-2 block text-xs text-[#0066CC]">02</span>로그인 · My CDAK</div>
+            <i class="ri-arrow-down-line self-center text-xl text-gray-300 lg:rotate-[-90deg]" aria-hidden="true"></i>
+            <div class="flex-1 rounded-xl bg-gray-50 p-4 text-center text-sm font-semibold"><span class="mb-2 block text-xs text-[#0066CC]">03</span>기관회원 가입</div>
+            <i class="ri-arrow-down-line self-center text-xl text-gray-300 lg:rotate-[-90deg]" aria-hidden="true"></i>
+            <div class="flex-1 rounded-xl bg-gray-50 p-4 text-center text-sm font-semibold"><span class="mb-2 block text-xs text-[#0066CC]">04</span>회비 납부 · 기관등록</div>
+            <i class="ri-arrow-down-line self-center text-xl text-gray-300 lg:rotate-[-90deg]" aria-hidden="true"></i>
+            <div class="flex-1 rounded-xl bg-gray-50 p-4 text-center text-sm font-semibold"><span class="mb-2 block text-xs text-[#0066CC]">05</span>소속회원 초대</div>
+          </div>
+          <p class="mt-5 text-sm leading-6 text-gray-600">기관회원은 대표자를 포함하여 최대 5명까지 등록할 수 있습니다.</p>
+        </div>
+      </section>
+
+      <section class="rounded-2xl bg-[#0066CC] px-6 py-10 text-center text-white md:px-10 md:py-12" aria-label="개인회원 가입">
+        <h2 class="text-2xl font-bold">한국커리어개발협회 회원으로 함께해 주세요</h2>
+        <a href="signup.html" class="mt-7 inline-flex items-center justify-center rounded-lg bg-white px-8 py-4 text-lg font-bold text-[#0066CC] transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#0066CC]">
+          개인회원 가입하기 <i class="ri-arrow-right-line ml-2" aria-hidden="true"></i>
+        </a>
+        <p class="mx-auto mt-5 max-w-3xl text-sm leading-6 text-blue-50">기관회원 가입을 희망하는 경우 대표자가 먼저 개인회원 가입을 완료한 후<br class="hidden sm:block"> 로그인하여 My CDAK에서 기관회원 가입을 진행해 주세요.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bg-gray-900 py-10 text-center text-gray-400">
+    <p>&copy; 2025 한국커리어개발협회. All rights reserved.</p>
+  </footer>
+</body>
+</html>

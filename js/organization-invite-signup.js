@@ -223,7 +223,7 @@ document.addEventListener('DOMContentLoaded', function() {
       showError(`가입 처리 중 문제가 발생했습니다: ${error.message || '잠시 후 다시 시도해 주세요.'}`);
     } finally {
       submitButton.disabled = false;
-      submitButton.textContent = '가입 신청';
+      submitButton.textContent = '기관소속회원 가입';
     }
   });
 

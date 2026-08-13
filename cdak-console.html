@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CDAK Management Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/cdak-console.js" defer></script>
+</head>
+<body class="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-12 text-slate-900">
+  <main class="w-full max-w-md">
+    <section class="rounded-xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9" aria-labelledby="console-title">
+      <div class="border-b border-slate-200 pb-6">
+        <p class="text-sm font-semibold tracking-wide text-[#0066CC]">한국커리어개발협회</p>
+        <h1 id="console-title" class="mt-2 text-2xl font-bold">CDAK Management Console</h1>
+      </div>
+
+      <div id="console-login-loading" class="py-12 text-center" role="status" aria-live="polite">
+        <div class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-[#0066CC]"></div>
+        <p class="mt-4 text-sm text-slate-500">관리자 권한을 확인하고 있습니다.</p>
+      </div>
+
+      <form id="console-login-form" class="mt-7 hidden space-y-5" novalidate>
+        <div>
+          <label for="console-email" class="mb-2 block text-sm font-semibold text-slate-700">이메일</label>
+          <input id="console-email" name="email" type="email" autocomplete="username" required class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
+        </div>
+        <div>
+          <label for="console-password" class="mb-2 block text-sm font-semibold text-slate-700">비밀번호</label>
+          <input id="console-password" name="password" type="password" autocomplete="current-password" required class="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
+        </div>
+        <div id="console-login-message" class="hidden rounded-lg p-4 text-sm" role="alert" aria-live="polite"></div>
+        <button id="console-login-submit" type="submit" class="w-full rounded-lg bg-[#0066CC] px-6 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">관리자 로그인</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

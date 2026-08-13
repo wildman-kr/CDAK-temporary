@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       submitButton.disabled = false;
-      submitButton.textContent = '가입 신청';
+      submitButton.textContent = '개인회원 가입';
       submitButton.classList.remove('cursor-wait', 'opacity-70');
     }
   });

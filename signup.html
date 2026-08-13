@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>신규회원 가입 | 한국커리어개발협회</title>
+  <title>개인회원 가입 | 한국커리어개발협회</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,8 +21,8 @@
         <img src="https://static.readdy.ai/image/6cd4135abdfb67e2a873a33c17c7f2d0/10bc489db0a3d6cf4bf0e4b02a24a7ee.png" alt="CDAK Logo" class="h-full">
         <span class="hidden text-gray-600 sm:inline">한국커리어개발협회</span>
       </a>
-      <a href="index.html" class="text-sm font-medium text-gray-600 hover:text-[#0066CC]">
-        <i class="ri-arrow-left-line mr-1" aria-hidden="true"></i>홈으로
+      <a href="signup-guide.html" class="text-sm font-medium text-gray-600 hover:text-[#0066CC]">
+        <i class="ri-arrow-left-line mr-1" aria-hidden="true"></i>회원가입 안내
       </a>
     </div>
   </header>
@@ -33,8 +33,8 @@
         <span class="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-[#0066CC]">
           <i class="ri-user-add-line text-2xl" aria-hidden="true"></i>
         </span>
-        <h1 class="text-3xl font-bold">신규회원 가입</h1>
-        <p class="mt-3 text-gray-600">한국커리어개발협회와 함께 전문성과 교류의 폭을 넓혀보세요.</p>
+        <h1 class="text-3xl font-bold">개인회원 가입</h1>
+        <p class="mt-3 text-gray-600">한국커리어개발협회 개인회원 가입을 위한 정보를 입력해 주세요.</p>
       </div>
 
       <section class="rounded-xl bg-white p-6 shadow-lg md:p-10" aria-labelledby="signup-form-title">
@@ -42,55 +42,55 @@
 
         <form id="signup-form" class="space-y-6" novalidate>
           <div>
-            <label for="name" class="mb-2 block font-medium">이름</label>
+            <label for="name" class="mb-2 block font-medium">이름<span class="ml-1 text-red-500" aria-hidden="true">*</span></label>
             <input id="name" name="name" type="text" autocomplete="name" required class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
           </div>
 
           <div>
-            <label for="email" class="mb-2 block font-medium">이메일</label>
+            <label for="email" class="mb-2 block font-medium">이메일<span class="ml-1 text-red-500" aria-hidden="true">*</span></label>
             <input id="email" name="email" type="email" autocomplete="email" required class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
           </div>
 
           <div>
-            <label for="password" class="mb-2 block font-medium">비밀번호</label>
+            <label for="password" class="mb-2 block font-medium">비밀번호<span class="ml-1 text-red-500" aria-hidden="true">*</span></label>
             <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
             <p class="mt-2 text-sm text-gray-500">8자 이상 입력해 주세요.</p>
           </div>
 
           <div>
-            <label for="password-confirm" class="mb-2 block font-medium">비밀번호 확인</label>
+            <label for="password-confirm" class="mb-2 block font-medium">비밀번호 확인<span class="ml-1 text-red-500" aria-hidden="true">*</span></label>
             <input id="password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="8" required class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
           </div>
 
           <div>
-            <label for="affiliation" class="mb-2 block font-medium">소속</label>
+            <label for="affiliation" class="mb-2 block font-medium">소속<span class="ml-1 text-red-500" aria-hidden="true">*</span></label>
             <input id="affiliation" name="affiliation" type="text" autocomplete="organization" required class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
           </div>
 
           <div>
-            <label for="position" class="mb-2 block font-medium">직책</label>
+            <label for="position" class="mb-2 block font-medium">직책<span class="ml-1 text-red-500" aria-hidden="true">*</span></label>
             <input id="position" name="position" type="text" autocomplete="organization-title" required class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
           </div>
 
           <div>
-            <label for="activity-field" class="mb-2 block font-medium">활동분야</label>
+            <label for="activity-field" class="mb-2 block font-medium">활동분야<span class="ml-1 text-red-500" aria-hidden="true">*</span></label>
             <input id="activity-field" name="activityField" type="text" required class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
           </div>
 
           <div>
-            <label for="activity-region" class="mb-2 block font-medium">활동지역</label>
+            <label for="activity-region" class="mb-2 block font-medium">활동지역<span class="ml-1 text-red-500" aria-hidden="true">*</span></label>
             <input id="activity-region" name="activityRegion" type="text" required class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
           </div>
 
           <div>
-            <label for="phone" class="mb-2 block font-medium">연락처</label>
+            <label for="phone" class="mb-2 block font-medium">연락처<span class="ml-1 text-red-500" aria-hidden="true">*</span></label>
             <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="11" placeholder="01012345678" pattern="01[016789][0-9]{7,8}" required aria-describedby="phone-help phone-error" class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
             <p id="phone-help" class="mt-2 text-sm text-gray-500">'-' 없이 숫자만 입력해 주세요. 예: 01012345678</p>
             <p id="phone-error" class="mt-2 hidden text-sm text-red-600" role="alert">올바른 휴대폰 번호 형식으로 입력해 주세요.</p>
           </div>
 
           <div>
-            <label for="division" class="mb-2 block font-medium">분과</label>
+            <label for="division" class="mb-2 block font-medium">분과<span class="ml-1 text-red-500" aria-hidden="true">*</span></label>
             <select id="division" name="divisionId" required disabled aria-describedby="division-guide division-status" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100 disabled:cursor-wait disabled:bg-gray-100">
               <option value="">분과 목록을 불러오는 중입니다</option>
             </select>
@@ -110,7 +110,7 @@
           </div>
 
           <button type="submit" class="w-full rounded-lg bg-[#0066CC] px-8 py-3 font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2">
-            가입 신청
+            개인회원 가입
           </button>
         </form>
 

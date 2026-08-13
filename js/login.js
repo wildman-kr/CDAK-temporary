@@ -92,6 +92,17 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
       }
 
+      const { error: claimError } = await window.supabaseClient.rpc('claim_existing_profile');
+      if (claimError) {
+        console.error('claim_existing_profile RPC 실패:', {
+          message: claimError.message,
+          code: claimError.code,
+          details: claimError.details
+        });
+        showError('회원정보 연결 중 오류가 발생했습니다. 다시 로그인해 주세요.');
+        return;
+      }
+
       window.location.href = getSafeReturnUrl();
     } catch (error) {
       showError('로그인 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');

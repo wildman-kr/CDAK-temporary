@@ -818,6 +818,8 @@ document.addEventListener('DOMContentLoaded', async function() {
           await showOrganizationManagement();
         }
       }
+    } else if (!organizationMemberResult.error) {
+      document.querySelector('#organization-signup-entry-card').classList.remove('hidden');
     }
 
     loadingView.classList.add('hidden');
