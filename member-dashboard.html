@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>회원 대시보드 | 한국커리어개발협회</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/member-dashboard.js" defer></script>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900">
+  <header class="bg-white shadow-sm">
+    <div class="container mx-auto flex h-16 items-center justify-between px-4">
+      <a href="index.html" class="flex h-12 items-center gap-4">
+        <img src="https://static.readdy.ai/image/6cd4135abdfb67e2a873a33c17c7f2d0/10bc489db0a3d6cf4bf0e4b02a24a7ee.png" alt="CDAK Logo" class="h-full">
+        <span class="hidden text-gray-600 sm:inline">한국커리어개발협회</span>
+      </a>
+      <div class="flex items-center gap-2 sm:gap-4">
+        <a href="index.html" class="hidden text-sm font-medium text-gray-600 hover:text-[#0066CC] sm:inline-flex"><i class="ri-home-line mr-1" aria-hidden="true"></i>홈으로</a>
+        <button id="dashboard-logout-button" type="button" class="inline-flex items-center justify-center rounded-lg border border-[#0066CC] px-3 py-2 text-sm font-semibold text-[#0066CC] transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2 sm:px-4">
+          <i class="ri-logout-box-r-line mr-1" aria-hidden="true"></i>로그아웃
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 py-12 md:py-16">
+    <div id="dashboard-loading" class="py-20 text-center" role="status" aria-live="polite">
+      <i class="ri-loader-4-line animate-spin text-4xl text-[#0066CC]" aria-hidden="true"></i>
+      <p class="mt-4 text-gray-600">회원정보를 불러오고 있습니다.</p>
+    </div>
+
+    <div id="dashboard-error" class="mx-auto hidden max-w-2xl rounded-xl bg-white p-8 text-center shadow-lg" role="alert">
+      <i class="ri-error-warning-line text-4xl text-red-600" aria-hidden="true"></i>
+      <p id="dashboard-error-message" class="mt-4 text-gray-700"></p>
+    </div>
+
+    <div id="dashboard-content" class="mx-auto hidden max-w-5xl">
+      <div class="mb-8">
+        <p class="text-sm font-semibold text-[#0066CC]">MY CDAK</p>
+        <h1 class="mt-2 text-3xl font-bold"><span id="welcome-name"></span>님, 반갑습니다.</h1>
+        <p class="mt-3 text-gray-600">회원정보와 소속 현황을 확인할 수 있습니다.</p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <section class="rounded-xl bg-white p-6 shadow-lg md:p-8" aria-labelledby="personal-information-title">
+          <div class="flex items-center gap-3">
+            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-[#0066CC]"><i class="ri-user-line text-xl" aria-hidden="true"></i></span>
+            <h2 id="personal-information-title" class="text-xl font-semibold">회원 기본정보</h2>
+          </div>
+          <dl class="mt-6 divide-y divide-gray-100">
+            <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">이름</dt><dd id="profile-name" class="text-right font-medium"></dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">이메일</dt><dd id="profile-email" class="break-all text-right font-medium"></dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">개인회원번호</dt><dd id="profile-member-number" class="text-right font-medium"></dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">회원구분</dt><dd id="profile-member-type" class="text-right font-medium"></dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">주 분과</dt><dd id="profile-division" class="text-right font-medium"></dd></div>
+          </dl>
+        </section>
+
+        <section id="organization-card" class="hidden rounded-xl bg-white p-6 shadow-lg md:p-8" aria-labelledby="organization-title">
+          <div class="flex items-center gap-3">
+            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-[#0066CC]"><i class="ri-building-line text-xl" aria-hidden="true"></i></span>
+            <h2 id="organization-title" class="text-xl font-semibold">기관 소속정보</h2>
+          </div>
+          <dl class="mt-6 divide-y divide-gray-100">
+            <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">기관명</dt><dd id="organization-name" class="text-right font-medium"></dd></div>
+            <div id="organization-number-row" class="flex justify-between gap-4 py-3"><dt class="text-gray-500">기관회원번호</dt><dd id="organization-member-number" class="text-right font-medium"></dd></div>
+            <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">소속 구분</dt><dd id="organization-role" class="text-right font-medium text-[#0066CC]"></dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <section id="organization-management-card" class="mt-8 hidden rounded-xl bg-white p-6 shadow-lg md:p-8" aria-labelledby="organization-management-title">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3">
+            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-[#0066CC]"><i class="ri-team-line text-xl" aria-hidden="true"></i></span>
+            <div>
+              <h2 id="organization-management-title" class="text-xl font-semibold">기관관리</h2>
+              <p id="organization-capacity-summary" class="mt-1 text-sm text-gray-500">소속회원 0/5명 · 초대중 0명 · 추가 가능 0명</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="dashboard-invite-management" class="mt-6">
+          <div class="mb-5 rounded-lg bg-gray-50 p-4 text-sm leading-6 text-gray-600">
+            소속회원 등록은 소속회원의 이메일주소를 기준으로 진행됩니다. 소속회원의 이메일주소를 정확하게 입력해 주세요. 이메일 수정은 해당 칸을 지우고 새로 작성해야 합니다. 초대수락 후 소속회원의 이름과 휴대폰은 소속회원이 설정한 정보로 나타납니다.
+          </div>
+          <form id="dashboard-invite-form" novalidate>
+            <div class="overflow-hidden rounded-lg border border-gray-200">
+              <table class="w-full table-fixed text-left">
+                <thead class="bg-gray-50 text-sm text-gray-600"><tr><th class="w-[14%] px-2 py-3 font-semibold">이름</th><th class="w-[21%] px-2 py-3 font-semibold">휴대폰</th><th class="w-[31%] px-2 py-3 font-semibold">이메일</th><th class="w-[15%] px-2 py-3 font-semibold">상태</th><th class="w-[19%] px-2 py-3 font-semibold">관리</th></tr></thead>
+                <tbody id="organization-member-list" class="divide-y divide-gray-200 bg-white"></tbody>
+                <tbody id="organization-pending-invite-list" class="divide-y divide-gray-200 bg-blue-50/30"></tbody>
+                <tbody id="dashboard-invite-rows" class="divide-y divide-gray-200"></tbody>
+              </table>
+            </div>
+            <p class="mt-2 text-sm text-gray-500">휴대폰번호는 '-' 없이 숫자만 입력해 주세요.</p>
+            <div class="mt-4 flex justify-end">
+              <button id="dashboard-send-invites" type="submit" class="rounded-lg bg-[#0066CC] px-6 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">입력한 회원 모두 초대</button>
+            </div>
+            <div id="dashboard-invite-message" class="mt-4 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+          </form>
+
+          <div class="mt-8 border-t border-gray-200 pt-8">
+            <h3 class="text-lg font-semibold">최근 소속회원 이력</h3>
+            <div class="mt-4 overflow-hidden rounded-lg border border-gray-200">
+              <table class="w-full table-fixed text-left">
+                <thead class="bg-gray-50 text-sm text-gray-600"><tr><th class="w-[24%] px-3 py-3 font-semibold">일시</th><th class="w-[18%] px-3 py-3 font-semibold">이름</th><th class="w-[34%] px-3 py-3 font-semibold">이메일</th><th class="w-[24%] px-3 py-3 font-semibold">결과</th></tr></thead>
+                <tbody id="organization-member-history-list" class="divide-y divide-gray-200 bg-white"></tbody>
+              </table>
+            </div>
+            <p id="organization-member-history-empty" class="mt-3 hidden text-sm text-gray-500">표시할 소속회원 이력이 없습니다.</p>
+            <div class="mt-4 text-center">
+              <button id="organization-member-history-more" type="button" class="hidden rounded-lg border border-[#0066CC] px-5 py-2.5 text-sm font-semibold text-[#0066CC] transition hover:bg-blue-50 disabled:cursor-wait disabled:opacity-60">더보기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-8" aria-labelledby="future-services-title">
+        <h2 id="future-services-title" class="text-xl font-semibold">회원 서비스</h2>
+        <div class="mt-4 grid gap-4 md:grid-cols-3">
+          <article class="rounded-xl border border-gray-200 bg-white p-6"><i class="ri-bank-card-line text-2xl text-gray-400" aria-hidden="true"></i><h3 class="mt-4 font-semibold">회비</h3><p class="mt-2 text-sm text-gray-500">서비스 준비 중</p></article>
+          <article class="rounded-xl border border-gray-200 bg-white p-6"><i class="ri-team-line text-2xl text-gray-400" aria-hidden="true"></i><h3 class="mt-4 font-semibold">위원회</h3><p class="mt-2 text-sm text-gray-500">서비스 준비 중</p></article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="mt-12 bg-gray-900 py-8 text-center text-gray-400"><p>&copy; 2025 한국커리어개발협회. All rights reserved.</p></footer>
+</body>
+</html>

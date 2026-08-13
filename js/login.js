@@ -17,14 +17,18 @@ document.addEventListener('DOMContentLoaded', function() {
   function getSafeReturnUrl() {
     const returnTo = new URLSearchParams(window.location.search).get('returnTo');
     if (!returnTo) {
-      return 'index.html';
+      return 'member-dashboard.html';
     }
 
     try {
       const target = new URL(returnTo, window.location.href);
-      return target.origin === window.location.origin ? target.href : 'index.html';
+      const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(target.hostname);
+      const isHttp = target.protocol === 'http:' || target.protocol === 'https:';
+      return isLocalHost && isHttp && target.origin === window.location.origin
+        ? target.href
+        : 'member-dashboard.html';
     } catch (error) {
-      return 'index.html';
+      return 'member-dashboard.html';
     }
   }
 
@@ -34,6 +38,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
   window.supabaseClient.auth.getSession().then(function({ data }) {
     updateLogoutButton(data.session);
+    if (data.session) {
+      window.location.href = 'member-dashboard.html';
+    }
   });
 
   window.supabaseClient.auth.onAuthStateChange(function(event, session) {

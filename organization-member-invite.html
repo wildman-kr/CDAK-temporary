@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>기관소속회원 초대 | 한국커리어개발협회</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/organization-member-invite.js" defer></script>
+</head>
+<body class="flex min-h-screen flex-col bg-gray-50 text-gray-900">
+  <header class="bg-white shadow-sm">
+    <div class="container mx-auto flex h-16 items-center justify-between px-4">
+      <a href="index.html" class="flex h-12 items-center gap-4">
+        <img src="https://static.readdy.ai/image/6cd4135abdfb67e2a873a33c17c7f2d0/10bc489db0a3d6cf4bf0e4b02a24a7ee.png" alt="CDAK Logo" class="h-full">
+        <span class="hidden text-gray-600 sm:inline">한국커리어개발협회</span>
+      </a>
+      <a href="member-dashboard.html" class="text-sm font-medium text-gray-600 hover:text-[#0066CC]"><i class="ri-arrow-left-line mr-1" aria-hidden="true"></i>대시보드로</a>
+    </div>
+  </header>
+
+  <main class="container mx-auto flex flex-1 items-start justify-center px-4 py-12 md:py-16">
+    <div id="invite-page-loading" class="text-center" role="status" aria-live="polite">
+      <i class="ri-loader-4-line animate-spin text-4xl text-[#0066CC]" aria-hidden="true"></i>
+      <p class="mt-4 text-gray-600">기관대표 권한을 확인하고 있습니다.</p>
+    </div>
+
+    <section id="invite-page-denied" class="hidden w-full max-w-lg rounded-xl bg-white p-8 text-center shadow-lg md:p-10" role="alert">
+      <span class="mb-5 inline-flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-600"><i class="ri-lock-line text-3xl" aria-hidden="true"></i></span>
+      <h1 class="text-2xl font-bold">접근할 수 없습니다.</h1>
+      <p id="invite-page-denied-message" class="mt-4 leading-7 text-gray-600"></p>
+      <a href="member-dashboard.html" class="mt-7 inline-flex w-full items-center justify-center rounded-lg border border-[#0066CC] px-8 py-3 font-semibold text-[#0066CC] transition hover:bg-blue-50">대시보드로 돌아가기</a>
+    </section>
+
+    <section id="invite-page-content" class="hidden w-full max-w-6xl rounded-xl bg-white p-6 shadow-lg md:p-10" aria-labelledby="invite-page-title">
+      <div class="mb-8 text-center">
+        <span class="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-[#0066CC]"><i class="ri-user-add-line text-2xl" aria-hidden="true"></i></span>
+        <h1 id="invite-page-title" class="text-3xl font-bold">기관소속회원 초대</h1>
+        <p class="mt-3 text-gray-600">초대할 회원을 최대 4명까지 입력해 주세요.</p>
+      </div>
+
+      <div class="mb-6 grid gap-3 sm:grid-cols-3" aria-live="polite">
+        <div class="rounded-lg bg-gray-50 p-4 text-center">
+          <p class="text-sm text-gray-500">활성 소속회원</p>
+          <p class="mt-1 text-2xl font-bold text-gray-900"><span id="active-member-count">0</span><span class="text-base font-medium text-gray-500"> / 5명</span></p>
+        </div>
+        <div class="rounded-lg bg-gray-50 p-4 text-center">
+          <p class="text-sm text-gray-500">대기 중인 초대</p>
+          <p class="mt-1 text-2xl font-bold text-gray-900"><span id="pending-invite-count">0</span><span class="text-base font-medium text-gray-500">명</span></p>
+        </div>
+        <div class="rounded-lg bg-blue-50 p-4 text-center">
+          <p class="text-sm text-blue-700">추가 초대 가능</p>
+          <p class="mt-1 text-2xl font-bold text-[#0066CC]"><span id="remaining-invite-count">0</span><span class="text-base font-medium">명</span></p>
+        </div>
+      </div>
+
+      <form id="organization-member-invite-form" novalidate>
+        <div class="overflow-x-auto rounded-lg border border-gray-200">
+          <table class="w-full min-w-[820px] border-collapse text-left">
+            <thead class="bg-gray-50 text-sm text-gray-600">
+              <tr>
+                <th scope="col" class="px-4 py-3 font-semibold">이름</th>
+                <th scope="col" class="px-4 py-3 font-semibold">휴대폰</th>
+                <th scope="col" class="px-4 py-3 font-semibold">이메일</th>
+                <th scope="col" class="w-40 px-4 py-3 font-semibold">관리</th>
+              </tr>
+            </thead>
+            <tbody id="invite-rows" class="divide-y divide-gray-200 bg-white"></tbody>
+          </table>
+        </div>
+
+        <p class="mt-3 text-sm text-gray-500">휴대폰번호는 '-' 없이 숫자만 입력해 주세요.</p>
+        <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <button id="add-invite-row" type="button" class="inline-flex items-center justify-center rounded-lg border border-[#0066CC] px-5 py-3 font-semibold text-[#0066CC] transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400">
+            <i class="ri-add-line mr-1" aria-hidden="true"></i>행 추가
+          </button>
+          <button id="send-invites" type="submit" class="inline-flex items-center justify-center rounded-lg bg-[#0066CC] px-7 py-3 font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">입력한 회원 모두 초대</button>
+        </div>
+        <div id="invite-form-message" class="mt-5 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+      </form>
+
+      <div id="invite-results" class="mt-6 hidden rounded-lg border border-blue-100 bg-blue-50 p-5" aria-live="polite">
+        <p class="font-semibold text-blue-900">생성된 초대 링크</p>
+        <div id="invite-result-list" class="mt-4 space-y-3"></div>
+        <p id="copy-message" class="mt-3 hidden text-sm text-blue-900" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-gray-900 py-8 text-center text-gray-400"><p>&copy; 2025 한국커리어개발협회. All rights reserved.</p></footer>
+</body>
+</html>

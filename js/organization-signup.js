@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', async function() {
   const passwordInput = document.querySelector('#password');
   const passwordConfirmInput = document.querySelector('#password-confirm');
   const representativePhoneInput = document.querySelector('#representative-phone');
+  const representativeDivisionSelect = document.querySelector('#representative-division');
   const registrationNumberInput = document.querySelector('#registration-number');
   const message = document.querySelector('#organization-signup-message');
   const emailSuccessView = document.querySelector('#organization-signup-email-success');
@@ -14,6 +15,7 @@ document.addEventListener('DOMContentLoaded', async function() {
   const mobilePhonePattern = /^01[016789]\d{7,8}$/;
   const pendingStorageKey = 'cdak.pendingOrganizationSignup';
   let currentSession = null;
+  let divisionsLoaded = false;
 
   function showError(text) {
     message.textContent = text;
@@ -44,9 +46,37 @@ document.addEventListener('DOMContentLoaded', async function() {
   }
 
   function setRepresentativeFieldsEnabled(enabled) {
-    representativeSection.querySelectorAll('input').forEach(function(input) {
-      input.disabled = !enabled;
+    representativeSection.querySelectorAll('input, select').forEach(function(field) {
+      field.disabled = !enabled;
     });
+  }
+
+  async function loadDivisions() {
+    if (divisionsLoaded) {
+      return;
+    }
+
+    representativeDivisionSelect.disabled = true;
+    const { data, error } = await window.supabaseClient
+      .from('divisions')
+      .select('id, name')
+      .eq('active', true)
+      .order('id', { ascending: true });
+
+    if (error) {
+      representativeDivisionSelect.innerHTML = '<option value="">분과 목록을 불러오지 못했습니다</option>';
+      return;
+    }
+
+    representativeDivisionSelect.innerHTML = '<option value="">주 분과를 선택해 주세요</option>';
+    data.forEach(function(division) {
+      const option = document.createElement('option');
+      option.value = division.id;
+      option.textContent = division.name;
+      representativeDivisionSelect.append(option);
+    });
+    representativeDivisionSelect.disabled = false;
+    divisionsLoaded = true;
   }
 
   function applySessionState(session) {
@@ -60,6 +90,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       existingAccountNotice.classList.add('hidden');
       representativeSection.classList.remove('hidden');
       setRepresentativeFieldsEnabled(true);
+      loadDivisions();
     }
 
     submitButton.disabled = false;
@@ -156,7 +187,8 @@ document.addEventListener('DOMContentLoaded', async function() {
           data: {
             name: formData.get('representativeName').trim(),
             position: formData.get('representativePosition').trim(),
-            phone: formData.get('representativePhone').trim()
+            phone: formData.get('representativePhone').trim(),
+            division_id: Number(formData.get('divisionId'))
           }
         }
       });

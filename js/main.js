@@ -25,6 +25,47 @@ document.addEventListener('DOMContentLoaded', function() {
   const header = document.querySelector('header');
   const mobileMenuButton = document.querySelector('button.md\\:hidden');
   const nav = document.querySelector('nav');
+  const authLink = document.querySelector('#home-auth-link');
+  const signupButton = document.querySelector('#home-signup-button');
+
+  function updateAuthMenu(session) {
+    if (!authLink || !signupButton) {
+      return;
+    }
+
+    if (session) {
+      authLink.innerHTML = '<i class="ri-user-line text-base" aria-hidden="true"></i><span>My CDAK</span>';
+      authLink.href = 'member-dashboard.html';
+      authLink.className = 'invisible inline-flex h-9 items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3.5 text-sm font-semibold text-gray-700 transition hover:border-gray-400 hover:bg-gray-50';
+      signupButton.classList.add('hidden');
+    } else {
+      authLink.textContent = '로그인';
+      authLink.href = 'login.html';
+      authLink.className = 'invisible text-gray-600 hover:text-primary';
+      signupButton.classList.remove('hidden');
+    }
+
+    authLink.classList.remove('invisible');
+    signupButton.classList.remove('invisible');
+  }
+
+  if (window.supabaseClient) {
+    window.supabaseClient.auth.getSession().then(function(result) {
+      if (result.error) {
+        console.error('홈 로그인 상태 확인 실패:', result.error);
+      }
+      updateAuthMenu(result.data && result.data.session);
+    }).catch(function(error) {
+      console.error('홈 로그인 상태 확인 실패:', error);
+      updateAuthMenu(null);
+    });
+
+    window.supabaseClient.auth.onAuthStateChange(function(event, session) {
+      updateAuthMenu(session);
+    });
+  } else {
+    updateAuthMenu(null);
+  }
 
   // 스크롤 시 헤더 그림자
   window.addEventListener('scroll', () => {
