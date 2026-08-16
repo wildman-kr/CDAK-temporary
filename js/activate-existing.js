@@ -1,7 +1,12 @@
 document.addEventListener('DOMContentLoaded', function() {
   const form = document.querySelector('#activate-existing-form');
   const message = document.querySelector('#activate-existing-message');
+  const unavailable = document.querySelector('#activate-existing-unavailable');
+  const complete = document.querySelector('#activate-existing-complete');
+  const passwordInput = document.querySelector('#password');
+  const passwordConfirmInput = document.querySelector('#password-confirm');
   const submitButton = form.querySelector('button[type="submit"]');
+  const token = new URLSearchParams(window.location.search).get('token')?.trim() || '';
 
   function showMessage(text, type) {
     message.textContent = text;
@@ -10,39 +15,92 @@ document.addEventListener('DOMContentLoaded', function() {
       : 'rounded-lg bg-red-50 p-4 text-sm text-red-700';
   }
 
+  function validatePasswordConfirmation() {
+    const matches = passwordInput.value === passwordConfirmInput.value;
+    passwordConfirmInput.setCustomValidity(matches ? '' : '비밀번호가 일치하지 않습니다.');
+    return matches;
+  }
+
+  async function getFunctionErrorMessage(error, data) {
+    if (data && typeof data.message === 'string') return data.message;
+
+    const response = error && error.context;
+    if (response instanceof Response) {
+      try {
+        const body = await response.clone().json();
+        if (body && typeof body.message === 'string') return body.message;
+      } catch {
+        return '계정 활성화 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+      }
+    }
+
+    return '계정 활성화 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+  }
+
+  if (!token) {
+    unavailable.classList.remove('hidden');
+    return;
+  }
+
+  form.classList.remove('hidden');
+  passwordInput.addEventListener('input', validatePasswordConfirmation);
+  passwordConfirmInput.addEventListener('input', validatePasswordConfirmation);
+
   form.addEventListener('submit', async function(event) {
     event.preventDefault();
     message.classList.add('hidden');
+
+    if (!validatePasswordConfirmation()) {
+      showMessage('비밀번호가 일치하지 않습니다.', 'error');
+      passwordConfirmInput.reportValidity();
+      return;
+    }
 
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
 
-    const formData = new FormData(form);
     submitButton.disabled = true;
-    submitButton.textContent = '확인 중...';
+    submitButton.textContent = '활성화 중...';
+    let completed = false;
 
     try {
-      const { data, error } = await window.supabaseClient.rpc('check_existing_member', {
-        p_name: formData.get('name').trim(),
-        p_email: formData.get('email').trim()
-      });
+      const { data, error } = await window.supabaseClient.functions.invoke(
+        'complete-existing-member-activation',
+        {
+          body: {
+            token,
+            password: passwordInput.value
+          }
+        }
+      );
 
-      if (error) {
-        throw error;
+      if (error || data?.success !== true) {
+        const errorMessage = await getFunctionErrorMessage(error, data);
+        if (errorMessage.includes('유효하지 않거나 만료된 활성화 링크')) {
+          showMessage(
+            '유효하지 않거나 만료된 활성화 링크입니다. 협회 관리자에게 활성화 메일 재발송을 요청해 주세요.',
+            'error'
+          );
+        } else {
+          showMessage(errorMessage, 'error');
+        }
+        return;
       }
 
-      if (data === true) {
-        showMessage('기존 회원정보가 확인되었습니다. 등록 이메일로 계정 활성화 안내를 진행할 수 있습니다.', 'success');
-      } else {
-        showMessage('일치하는 기존 회원정보를 찾을 수 없습니다.', 'error');
-      }
-    } catch (error) {
-      showMessage('기존 회원정보 확인 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.', 'error');
+      completed = true;
+      form.classList.add('hidden');
+      complete.classList.remove('hidden');
+      passwordInput.value = '';
+      passwordConfirmInput.value = '';
+    } catch {
+      showMessage('계정 활성화 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.', 'error');
     } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = '기존회원 확인';
+      if (!completed) {
+        submitButton.disabled = false;
+        submitButton.textContent = '계정 활성화';
+      }
     }
   });
 });

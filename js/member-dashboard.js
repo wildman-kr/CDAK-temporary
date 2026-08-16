@@ -797,26 +797,49 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     if (!organizationMemberResult.error && organizationMemberResult.data) {
       const membership = organizationMemberResult.data;
-      const { data: organization, error } = await window.supabaseClient
-        .from('organizations')
-        .select('name, member_number')
-        .eq('id', membership.organization_id)
-        .single();
+      const [organizationResult, organizationStatusResult] = await Promise.all([
+        window.supabaseClient
+          .from('organizations')
+          .select('name, member_number')
+          .eq('id', membership.organization_id)
+          .single(),
+        window.supabaseClient.rpc('get_member_organization_status', {
+          p_profile_id: profile.id,
+          p_year: new Date().getFullYear()
+        })
+      ]);
 
-      if (error) {
-        logSupabaseError('organizations', error);
-      } else {
-        const isRepresentative = membership.role === 'representative';
-        setText('#organization-name', organization.name);
-        setText('#organization-member-number', organization.member_number);
-        setText('#organization-role', isRepresentative ? '대표담당자' : '기관소속회원');
-        document.querySelector('#organization-card').classList.remove('hidden');
+      if (organizationResult.error) {
+        logSupabaseError('organizations', organizationResult.error);
+      }
+      if (organizationStatusResult.error) {
+        logSupabaseError('get_member_organization_status RPC', organizationStatusResult.error);
+      }
 
-        if (!isRepresentative) {
-          document.querySelector('#organization-number-row').classList.add('hidden');
-        } else {
-          await showOrganizationManagement();
-        }
+      const organization = organizationResult.data;
+      const organizationStatus = Array.isArray(organizationStatusResult.data)
+        ? organizationStatusResult.data[0]
+        : organizationStatusResult.data;
+      const isRepresentative = membership.role === 'representative';
+
+      setText('#organization-name', organizationStatus?.organization_name ?? organization?.name);
+      setText(
+        '#organization-member-number',
+        organizationStatus?.organization_number
+          ?? organizationStatus?.organization_member_number
+          ?? organization?.member_number
+      );
+      setText(
+        '#organization-role',
+        organizationStatus?.organization_role_label
+          ?? (isRepresentative ? '대표담당자' : '소속회원')
+      );
+      setText('#organization-status', organizationStatus?.organization_status);
+      setText('#organization-member-status', organizationStatus?.organization_member_status);
+      document.querySelector('#organization-card').classList.remove('hidden');
+
+      if (isRepresentative) {
+        await showOrganizationManagement();
       }
     } else if (!organizationMemberResult.error) {
       document.querySelector('#organization-signup-entry-card').classList.remove('hidden');

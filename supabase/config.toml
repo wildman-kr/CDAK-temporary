@@ -1,0 +1,2 @@
+[functions.complete-existing-member-activation]
+verify_jwt = false

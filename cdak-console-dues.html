@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>개인회원 회비관리 | CDAK Management Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/cdak-console-dues.js" defer></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900">
+  <div id="dues-console-loading" class="flex min-h-screen items-center justify-center px-4" role="status" aria-live="polite">
+    <div class="text-center">
+      <div class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-[#0066CC]"></div>
+      <p class="mt-4 text-sm text-slate-500">관리자 권한을 확인하고 있습니다.</p>
+    </div>
+  </div>
+
+  <main id="dues-console-content" class="hidden min-h-screen">
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <h1 class="text-lg font-bold">CDAK Management Console</h1>
+        <div class="flex items-center gap-2">
+          <a href="cdak-console-dashboard.html" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">대시보드</a>
+          <a href="cdak-console-home.html" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">회원관리</a>
+          <button id="dues-console-logout-button" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="mx-auto max-w-7xl px-4 py-10">
+      <div>
+        <p class="text-sm font-semibold text-[#0066CC]">MEMBER DUES</p>
+        <h2 id="dues-page-title" class="mt-2 text-3xl font-bold">개인회원 회비관리</h2>
+      </div>
+
+      <div class="mt-6 flex gap-2 border-b border-slate-200" role="tablist" aria-label="회비관리 구분">
+        <button id="personal-dues-tab" type="button" role="tab" aria-selected="true" aria-controls="personal-dues-panel" class="border-b-2 border-[#0066CC] px-5 py-3 text-sm font-bold text-[#0066CC]">개인회원 회비</button>
+        <button id="organization-dues-tab" type="button" role="tab" aria-selected="false" aria-controls="organization-dues-panel" class="border-b-2 border-transparent px-5 py-3 text-sm font-semibold text-slate-500 transition hover:text-slate-800">기관회원 회비</button>
+      </div>
+
+      <div id="personal-dues-panel" role="tabpanel" aria-labelledby="personal-dues-tab">
+      <section class="mt-6" aria-labelledby="dues-summary-title">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <h3 id="dues-summary-title" class="text-xl font-bold">연간 현황</h3>
+          <p id="dues-summary-message" class="text-sm text-slate-500" role="status" aria-live="polite">통계를 불러오고 있습니다.</p>
+        </div>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">회비 대상</p><p id="dues-summary-targets" class="mt-2 text-2xl font-bold text-slate-800">-</p></article>
+          <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">납부완료</p><p id="dues-summary-paid" class="mt-2 text-2xl font-bold text-green-700">-</p></article>
+          <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">미납</p><p id="dues-summary-unpaid" class="mt-2 text-2xl font-bold text-amber-700">-</p></article>
+          <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">납부율</p><p id="dues-summary-rate" class="mt-2 text-2xl font-bold text-[#0066CC]">-</p></article>
+          <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">수납액</p><p id="dues-summary-collected" class="mt-2 text-2xl font-bold text-slate-800">-</p></article>
+        </div>
+        <p class="mt-3 text-right text-sm text-slate-500">전체회원 <span id="dues-summary-total-members">-</span>명 · 연회비 대상 제외 <span id="dues-summary-exempt-members">-</span>명</p>
+      </section>
+
+      <section class="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm md:p-8" aria-labelledby="dues-list-title">
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+          <div>
+            <h3 id="dues-list-title" class="text-2xl font-bold">회비 대상 회원</h3>
+            <p class="mt-2 text-sm text-slate-500">검색결과 <span id="dues-total-count" class="font-semibold text-[#0066CC]">0</span>명</p>
+          </div>
+          <form id="dues-search-form" class="flex w-full flex-col gap-2 sm:flex-row xl:max-w-3xl" role="search">
+            <label for="dues-year" class="sr-only">적용연도</label>
+            <select id="dues-year" class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100"></select>
+            <label for="dues-status-filter" class="sr-only">납부상태</label>
+            <select id="dues-status-filter" class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
+              <option value="all">전체</option>
+              <option value="paid">납부완료</option>
+              <option value="unpaid">미납</option>
+              <option value="excluded">연회비 대상 제외</option>
+            </select>
+            <label for="dues-search-input" class="sr-only">회원 검색</label>
+            <input id="dues-search-input" type="search" autocomplete="off" placeholder="이름, 이메일, 회원번호 검색" class="min-w-0 flex-1 rounded-lg border border-slate-300 px-4 py-2.5 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
+            <button id="dues-search-button" type="submit" class="shrink-0 rounded-lg bg-[#0066CC] px-5 py-2.5 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">검색</button>
+          </form>
+        </div>
+
+        <div id="dues-message" class="mt-5 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+
+        <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p id="dues-selection-summary" class="text-sm text-slate-500">선택 0명 · 0원</p>
+          <button id="dues-mark-paid-button" type="button" disabled class="rounded-lg bg-[#0066CC] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">선택회원 납부처리</button>
+        </div>
+
+        <div id="dues-table-wrap" class="mt-4 hidden overflow-x-auto rounded-lg border border-slate-200">
+          <table class="w-full min-w-[1200px] text-left">
+            <thead class="bg-slate-50 text-sm text-slate-600">
+              <tr>
+                <th class="w-12 px-3 py-3 text-center"><input id="dues-select-all" type="checkbox" aria-label="현재 목록의 미납 회원 전체 선택" class="h-4 w-4 rounded border-slate-300 text-[#0066CC] focus:ring-[#0066CC]"></th>
+                <th class="px-3 py-3 font-semibold">회원번호</th>
+                <th class="px-3 py-3 font-semibold">이름</th>
+                <th class="px-3 py-3 font-semibold">소속</th>
+                <th class="px-3 py-3 font-semibold">현재 회원상태</th>
+                <th class="px-3 py-3 font-semibold">회비금액</th>
+                <th class="px-3 py-3 font-semibold">납부상태</th>
+                <th class="px-3 py-3 font-semibold">납부일</th>
+                <th class="px-3 py-3 font-semibold">납부방법</th>
+                <th class="px-3 py-3 font-semibold">관리</th>
+              </tr>
+            </thead>
+            <tbody id="dues-list" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+        <p id="dues-empty" class="mt-8 hidden text-center text-sm text-slate-500">조건에 해당하는 회원이 없습니다.</p>
+
+        <nav class="mt-6 flex items-center justify-center gap-3" aria-label="회비 회원목록 페이지 이동">
+          <button id="dues-prev-button" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">이전</button>
+          <span id="dues-page-info" class="min-w-24 text-center text-sm text-slate-600">1 / 1</span>
+          <button id="dues-next-button" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">다음</button>
+        </nav>
+      </section>
+      </div>
+
+      <div id="organization-dues-panel" class="hidden" role="tabpanel" aria-labelledby="organization-dues-tab">
+        <section class="mt-6" aria-labelledby="organization-dues-summary-title">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <h3 id="organization-dues-summary-title" class="text-xl font-bold">기관회비 연간 현황</h3>
+            <p id="organization-dues-summary-message" class="text-sm text-slate-500" role="status" aria-live="polite">통계를 불러오고 있습니다.</p>
+          </div>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">전체 기관</p><p id="organization-dues-summary-total" class="mt-2 text-2xl font-bold text-slate-800">-</p></article>
+            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">기관회원</p><p id="organization-dues-summary-paid" class="mt-2 text-2xl font-bold text-green-700">-</p></article>
+            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">기관회원(대기)</p><p id="organization-dues-summary-unpaid" class="mt-2 text-2xl font-bold text-amber-700">-</p></article>
+            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">납부율</p><p id="organization-dues-summary-rate" class="mt-2 text-2xl font-bold text-[#0066CC]">-</p></article>
+            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">수납액</p><p id="organization-dues-summary-collected" class="mt-2 text-2xl font-bold text-slate-800">-</p></article>
+          </div>
+        </section>
+
+        <section class="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm md:p-8" aria-labelledby="organization-dues-list-title">
+          <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+            <div>
+              <h3 id="organization-dues-list-title" class="text-2xl font-bold">기관회비 현황</h3>
+              <p class="mt-2 text-sm text-slate-500">검색결과 <span id="organization-dues-total-count" class="font-semibold text-[#0066CC]">0</span>개 기관</p>
+            </div>
+            <form id="organization-dues-search-form" class="flex w-full flex-col gap-2 sm:flex-row xl:max-w-3xl" role="search">
+              <label for="organization-dues-year" class="sr-only">적용연도</label>
+              <select id="organization-dues-year" class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100"></select>
+              <label for="organization-dues-status-filter" class="sr-only">기관회원 상태</label>
+              <select id="organization-dues-status-filter" class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
+                <option value="all">전체</option>
+                <option value="paid">기관회원</option>
+                <option value="unpaid">기관회원(대기)</option>
+              </select>
+              <label for="organization-dues-search-input" class="sr-only">기관 검색</label>
+              <input id="organization-dues-search-input" type="search" autocomplete="off" placeholder="기관명, 기관번호, 대표자 검색" class="min-w-0 flex-1 rounded-lg border border-slate-300 px-4 py-2.5 outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
+              <button id="organization-dues-search-button" type="submit" class="shrink-0 rounded-lg bg-[#0066CC] px-5 py-2.5 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">검색</button>
+            </form>
+          </div>
+
+          <div id="organization-dues-message" class="mt-5 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+
+          <div id="organization-dues-table-wrap" class="mt-5 hidden overflow-x-auto rounded-lg border border-slate-200">
+            <table class="w-full min-w-[1000px] text-left">
+              <thead class="bg-slate-50 text-sm text-slate-600">
+                <tr>
+                  <th class="px-3 py-3 font-semibold">기관번호</th>
+                  <th class="px-3 py-3 font-semibold">기관명</th>
+                  <th class="px-3 py-3 font-semibold">대표자</th>
+                  <th class="px-3 py-3 font-semibold">현재 상태</th>
+                  <th class="px-3 py-3 font-semibold">회비금액</th>
+                  <th class="px-3 py-3 font-semibold">납부상태</th>
+                  <th class="px-3 py-3 font-semibold">납부일</th>
+                  <th class="px-3 py-3 font-semibold">관리</th>
+                </tr>
+              </thead>
+              <tbody id="organization-dues-list" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+          <p id="organization-dues-empty" class="mt-8 hidden text-center text-sm text-slate-500">조건에 해당하는 기관이 없습니다.</p>
+
+          <nav class="mt-6 flex items-center justify-center gap-3" aria-label="기관회비 목록 페이지 이동">
+            <button id="organization-dues-prev-button" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">이전</button>
+            <span id="organization-dues-page-info" class="min-w-24 text-center text-sm text-slate-600">1 / 1</span>
+            <button id="organization-dues-next-button" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">다음</button>
+          </nav>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <section id="dues-console-denied" class="hidden min-h-screen items-center justify-center px-4" role="alert">
+    <div class="w-full max-w-md rounded-xl border border-red-100 bg-white p-8 text-center shadow-sm">
+      <h1 class="text-2xl font-bold">접근할 수 없습니다.</h1>
+      <p class="mt-4 text-slate-600">관리자 권한이 없습니다.</p>
+      <button id="dues-denied-logout-button" type="button" class="mt-7 w-full rounded-lg border border-slate-300 px-5 py-3 font-semibold text-slate-700 hover:bg-slate-50">로그아웃</button>
+    </div>
+  </section>
+</body>
+</html>
