@@ -3,6 +3,9 @@ document.addEventListener('DOMContentLoaded', function() {
   const message = document.querySelector('#activate-existing-message');
   const unavailable = document.querySelector('#activate-existing-unavailable');
   const complete = document.querySelector('#activate-existing-complete');
+  const completeTitle = document.querySelector('#activate-existing-complete-title');
+  const completeDescription = document.querySelector('#activate-existing-complete-description');
+  const loginLink = document.querySelector('#activate-existing-login-link');
   const passwordInput = document.querySelector('#password');
   const passwordConfirmInput = document.querySelector('#password-confirm');
   const submitButton = form.querySelector('button[type="submit"]');
@@ -64,6 +67,7 @@ document.addEventListener('DOMContentLoaded', function() {
     submitButton.disabled = true;
     submitButton.textContent = '활성화 중...';
     let completed = false;
+    let password = passwordInput.value;
 
     try {
       const { data, error } = await window.supabaseClient.functions.invoke(
@@ -71,7 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
         {
           body: {
             token,
-            password: passwordInput.value
+            password
           }
         }
       );
@@ -92,11 +96,74 @@ document.addEventListener('DOMContentLoaded', function() {
       completed = true;
       form.classList.add('hidden');
       complete.classList.remove('hidden');
+      completeTitle.textContent = '계정 활성화가 완료되었습니다.';
+      completeDescription.textContent = '계정 활성화가 완료되었습니다. 로그인 중입니다...';
+      loginLink.classList.add('hidden');
+      loginLink.hidden = true;
+
+      const email = typeof data.email === 'string' ? data.email.trim() : '';
+      if (!email) {
+        console.error('existing-member activation auto-login failed', {
+          message: 'Activation response email is missing.',
+          status: undefined,
+          code: 'missing_email'
+        });
+        throw new Error('자동 로그인에 필요한 이메일을 확인할 수 없습니다.');
+      }
+
+      const { data: signInData, error: signInError } =
+        await window.supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+      if (signInError) {
+        console.error('existing-member activation auto-login failed', {
+          message: signInError.message,
+          status: signInError.status,
+          code: signInError.code
+        });
+        throw signInError;
+      }
+
+      if (!signInData?.session) {
+        console.error('existing-member activation auto-login failed', {
+          message: 'Authentication session was not created.',
+          status: undefined,
+          code: 'session_missing'
+        });
+        throw new Error('자동 로그인 세션을 확인할 수 없습니다.');
+      }
+
+      const { data: sessionData, error: sessionError } = await window.supabaseClient.auth.getSession();
+      if (sessionError || !sessionData.session) {
+        console.error('existing-member activation auto-login failed', {
+          message: sessionError?.message || 'Persisted authentication session was not found.',
+          status: sessionError?.status,
+          code: sessionError?.code || 'persisted_session_missing'
+        });
+        throw sessionError || new Error('자동 로그인 세션을 저장하지 못했습니다.');
+      }
+
+      password = '';
       passwordInput.value = '';
       passwordConfirmInput.value = '';
+      window.location.href = 'member-dashboard.html';
     } catch {
-      showMessage('계정 활성화 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.', 'error');
+      if (completed) {
+        completeTitle.textContent = '계정 활성화는 완료되었습니다.';
+        completeDescription.textContent = '자동 로그인에 실패했습니다. 로그인 페이지에서 로그인해 주세요.';
+        loginLink.classList.remove('hidden');
+        loginLink.hidden = false;
+      } else {
+        showMessage('계정 활성화 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.', 'error');
+      }
     } finally {
+      password = '';
+      if (completed) {
+        passwordInput.value = '';
+        passwordConfirmInput.value = '';
+      }
       if (!completed) {
         submitButton.disabled = false;
         submitButton.textContent = '계정 활성화';

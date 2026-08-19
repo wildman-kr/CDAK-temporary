@@ -24,13 +24,17 @@
 
   <main id="console-home-content" class="hidden min-h-screen">
     <header class="border-b border-slate-200 bg-white">
-      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+      <div class="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <h1 class="text-lg font-bold">CDAK Management Console</h1>
-        <div class="flex items-center gap-2">
+        <nav class="flex flex-wrap items-center gap-2" aria-label="관리자 메뉴">
           <a href="cdak-console-dashboard.html" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">대시보드</a>
-          <a href="cdak-console-dues.html" class="rounded-lg border border-[#0066CC] px-4 py-2 text-sm font-semibold text-[#0066CC] transition hover:bg-blue-50">회비관리</a>
+          <a href="cdak-console-home.html" aria-current="page" class="rounded-lg border border-[#0066CC] bg-blue-50 px-4 py-2 text-sm font-semibold text-[#0066CC]">회원관리</a>
+          <a href="cdak-console-dues.html" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">회비관리</a>
+          <a href="cdak-console-community.html" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">조직관리</a>
+          <a href="cdak-console-content.html" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">콘텐츠 관리</a>
+          <a href="cdak-console-activation.html" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">기존회원 활성화</a>
           <button id="console-logout-button" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60">로그아웃</button>
-        </div>
+        </nav>
       </div>
     </header>
     <section class="mx-auto max-w-7xl px-4 py-10">
@@ -71,10 +75,36 @@
         </div>
 
         <div id="admin-member-message" class="mt-5 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+
+        <div id="admin-member-activation-actions" class="mt-5 flex flex-col gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <button id="admin-member-select-inactive-button" type="button" class="self-start text-sm font-semibold text-[#0066CC] transition hover:underline">미활성 기존회원 전체 선택 (현재 조회 결과)</button>
+          <button id="admin-member-bulk-activation-button" type="button" class="hidden rounded-lg bg-[#0066CC] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">선택회원 활성화 메일 발송 (0명)</button>
+        </div>
+
+        <section id="admin-member-activation-progress" class="mt-5 hidden rounded-lg border border-blue-100 bg-blue-50 p-4" aria-labelledby="admin-member-activation-progress-title">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h3 id="admin-member-activation-progress-title" class="font-bold text-blue-950">활성화 메일 발송 중</h3>
+              <p id="admin-member-activation-progress-message" class="mt-1 text-sm text-blue-800" role="status" aria-live="polite"></p>
+            </div>
+            <div class="flex shrink-0 flex-wrap gap-2">
+              <button id="admin-member-activation-stop-button" type="button" class="hidden rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">발송 중지</button>
+              <button id="admin-member-activation-retry-button" type="button" class="hidden rounded-lg border border-[#0066CC] bg-white px-4 py-2 text-sm font-semibold text-[#0066CC] transition hover:bg-blue-50">실패 회원만 다시 시도</button>
+            </div>
+          </div>
+          <dl class="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+            <div><dt class="text-slate-500">전체</dt><dd id="admin-member-activation-total" class="mt-1 font-bold text-slate-900">0명</dd></div>
+            <div><dt class="text-slate-500">성공</dt><dd id="admin-member-activation-success" class="mt-1 font-bold text-green-700">0명</dd></div>
+            <div><dt class="text-slate-500">실패</dt><dd id="admin-member-activation-failure" class="mt-1 font-bold text-red-700">0명</dd></div>
+            <div><dt class="text-slate-500">남음</dt><dd id="admin-member-activation-remaining" class="mt-1 font-bold text-slate-900">0명</dd></div>
+          </dl>
+        </section>
+
         <div id="admin-member-table-wrap" class="mt-6 hidden overflow-x-auto rounded-lg border border-slate-200">
           <table class="w-full min-w-[1200px] text-left">
             <thead class="bg-slate-50 text-sm text-slate-600">
               <tr>
+                <th class="w-12 px-3 py-3 text-center font-semibold"><input id="admin-member-select-all" type="checkbox" aria-label="현재 화면의 활성화 메일 발송 가능 회원 전체 선택" class="h-4 w-4 rounded border-slate-300 text-[#0066CC] focus:ring-blue-200"></th>
                 <th class="px-3 py-3 font-semibold">회원번호</th>
                 <th class="px-3 py-3 font-semibold">이름</th>
                 <th class="px-3 py-3 font-semibold">이메일</th>
@@ -98,6 +128,21 @@
           </div>
           <div id="admin-member-detail-message" class="mt-5 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
           <dl id="admin-member-detail-list" class="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3"></dl>
+
+          <section id="admin-member-activation" class="mt-7 hidden border-t border-slate-200 pt-6" aria-labelledby="admin-member-activation-title">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h4 id="admin-member-activation-title" class="text-lg font-bold">계정 활성화</h4>
+                <dl class="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-3">
+                  <div><dt class="text-xs font-semibold text-slate-500">상태</dt><dd id="admin-member-activation-status" class="mt-1 text-sm font-medium text-slate-800">-</dd></div>
+                  <div><dt class="text-xs font-semibold text-slate-500">활성화 메일 발송 횟수</dt><dd id="admin-member-activation-count" class="mt-1 text-sm font-medium text-slate-800">-</dd></div>
+                  <div><dt class="text-xs font-semibold text-slate-500">마지막 발송일</dt><dd id="admin-member-activation-sent-at" class="mt-1 text-sm font-medium text-slate-800">-</dd></div>
+                </dl>
+              </div>
+              <button id="admin-member-activation-send-button" type="button" class="hidden shrink-0 rounded-lg bg-[#0066CC] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">활성화 메일 발송</button>
+            </div>
+            <div id="admin-member-activation-message" class="mt-4 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+          </section>
 
           <section id="admin-member-dues" class="mt-7 hidden border-t border-slate-200 pt-6" aria-labelledby="admin-member-dues-title">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

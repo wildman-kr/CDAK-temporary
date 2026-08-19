@@ -26,11 +26,15 @@
     <header class="border-b border-slate-200 bg-white">
       <div class="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <h1 class="text-lg font-bold">CDAK Management Console</h1>
-        <div class="flex items-center gap-2">
+        <nav class="flex flex-wrap items-center gap-2" aria-label="관리자 메뉴">
           <a href="cdak-console-dashboard.html" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">대시보드</a>
           <a href="cdak-console-home.html" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">회원관리</a>
+          <a href="cdak-console-dues.html" aria-current="page" class="rounded-lg border border-[#0066CC] bg-blue-50 px-4 py-2 text-sm font-semibold text-[#0066CC]">회비관리</a>
+          <a href="cdak-console-community.html" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">조직관리</a>
+          <a href="cdak-console-content.html" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">콘텐츠 관리</a>
+          <a href="cdak-console-activation.html" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">기존회원 활성화</a>
           <button id="dues-console-logout-button" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60">로그아웃</button>
-        </div>
+        </nav>
       </div>
     </header>
 

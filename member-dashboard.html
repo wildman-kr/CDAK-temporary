@@ -48,7 +48,21 @@
         <p class="mt-3 text-gray-600">회원정보와 소속 현황을 확인할 수 있습니다.</p>
       </div>
 
-      <div class="grid gap-6 lg:grid-cols-2">
+      <nav id="member-dashboard-nav" class="mb-8 -mx-4 flex gap-2 overflow-x-auto border-y border-gray-200 bg-white px-4 py-3 sm:mx-0 sm:rounded-xl sm:border sm:px-3" aria-label="My CDAK 메뉴">
+        <button type="button" data-dashboard-view="home" class="shrink-0 rounded-lg px-4 py-2 text-sm font-semibold">홈</button><button type="button" data-dashboard-view="activity" class="shrink-0 rounded-lg px-4 py-2 text-sm font-semibold">나의 활동</button><button type="button" data-dashboard-view="participate" class="shrink-0 rounded-lg px-4 py-2 text-sm font-semibold">참여하기</button><button type="button" data-dashboard-view="history" class="shrink-0 rounded-lg px-4 py-2 text-sm font-semibold">활동 이력</button><button type="button" data-dashboard-view="profile" class="shrink-0 rounded-lg px-4 py-2 text-sm font-semibold">회원정보</button><button type="button" data-dashboard-view="dues" class="shrink-0 rounded-lg px-4 py-2 text-sm font-semibold">회비</button>
+      </nav>
+
+      <section id="dashboard-home-panel" class="hidden" aria-labelledby="dashboard-home-title">
+        <h2 id="dashboard-home-title" class="text-xl font-semibold">나의 현황</h2>
+        <div class="mt-4 grid gap-4 md:grid-cols-3"><article class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-gray-500">회원 상태</p><p id="dashboard-home-member-status" class="mt-2 font-semibold text-gray-900">-</p></article><article class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-gray-500">회비 상태</p><p class="mt-2 font-semibold text-gray-900">서비스 준비 중</p></article><article id="dashboard-home-organization-summary" class="hidden rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-gray-500">기관 소속</p><p id="dashboard-home-organization-status" class="mt-2 font-semibold text-gray-900">-</p></article></div>
+        <div class="mt-6 grid gap-6 lg:grid-cols-2"><section class="rounded-xl bg-white p-6 shadow-sm"><h3 class="font-semibold">나의 분과</h3><p id="dashboard-home-division" class="mt-3 text-lg font-semibold text-[#0066CC]">-</p><button id="dashboard-home-division-change" type="button" class="mt-4 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">분과 변경</button></section><section class="rounded-xl bg-white p-6 shadow-sm"><h3 class="font-semibold">현재 활동</h3><div id="dashboard-home-current-activities" class="mt-3 space-y-2 text-sm text-gray-700"></div><button type="button" data-dashboard-view="participate" class="mt-4 rounded-lg border border-[#0066CC] px-4 py-2 text-sm font-semibold text-[#0066CC] hover:bg-blue-50">활동 둘러보기</button></section></div>
+        <section id="dashboard-home-pending-panel" class="mt-6 hidden rounded-xl border border-amber-100 bg-amber-50 p-6"><h3 class="font-semibold text-amber-900">처리 중인 신청</h3><div id="dashboard-home-pending-list" class="mt-3 space-y-2 text-sm text-amber-800"></div></section>
+      </section>
+
+      <section id="dashboard-activity-intro" class="hidden"><div class="rounded-xl bg-white p-6 shadow-sm"><h2 class="text-xl font-semibold">나의 활동</h2><div class="mt-5 rounded-lg bg-blue-50 p-4"><p class="text-sm text-gray-500">나의 분과</p><p id="dashboard-activity-division" class="mt-1 font-semibold text-[#0066CC]">-</p><button id="dashboard-activity-division-change" type="button" class="mt-3 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700">분과 변경</button></div></div></section>
+      <section id="dashboard-participate-intro" class="hidden"><div class="rounded-xl bg-white p-6 shadow-sm"><h2 class="text-xl font-semibold">참여하기</h2><p class="mt-3 text-sm leading-6 text-gray-600">위원회와 소모임 참여는 선택사항입니다. 관심 분야와 활동 목적에 따라 원하는 조직에 자유롭게 참여할 수 있습니다.</p><div class="mt-5 flex gap-2"><button id="dashboard-participate-committee" type="button" class="rounded-lg px-4 py-2 text-sm font-semibold">위원회</button><button id="dashboard-participate-small-group" type="button" class="rounded-lg px-4 py-2 text-sm font-semibold">소모임</button><button id="dashboard-participate-all" type="button" class="ml-auto rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-600">전체 보기</button></div></div></section>
+
+      <div id="member-profile-overview" class="grid gap-6 lg:grid-cols-2">
         <section class="rounded-xl bg-white p-6 shadow-lg md:p-8" aria-labelledby="personal-information-title">
           <div class="flex items-center gap-3">
             <span class="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-[#0066CC]"><i class="ri-user-line text-xl" aria-hidden="true"></i></span>
@@ -59,7 +73,27 @@
             <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">이메일</dt><dd id="profile-email" class="break-all text-right font-medium"></dd></div>
             <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">개인회원번호</dt><dd id="profile-member-number" class="text-right font-medium"></dd></div>
             <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">회원구분</dt><dd id="profile-member-type" class="text-right font-medium"></dd></div>
-            <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">주 분과</dt><dd id="profile-division" class="text-right font-medium"></dd></div>
+            <div class="py-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <dt class="text-gray-500">소속 분과</dt>
+                <dd class="flex items-center gap-3 text-right">
+                  <span id="profile-division" class="font-medium"></span>
+                  <button id="division-change-toggle" type="button" class="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:border-[#0066CC] hover:text-[#0066CC]">분과 변경</button>
+                </dd>
+              </div>
+              <div id="division-change-panel" class="mt-4 hidden rounded-lg border border-blue-100 bg-blue-50 p-4">
+                <label for="division-change-select" class="block text-sm font-semibold text-gray-700">변경할 분과</label>
+                <select id="division-change-select" class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#0066CC] focus:ring-2 focus:ring-blue-100">
+                  <option value="">분과를 선택해 주세요</option>
+                </select>
+                <p id="division-change-description" class="mt-3 text-sm leading-6 text-gray-600"></p>
+                <div class="mt-4 flex justify-end gap-2">
+                  <button id="division-change-cancel" type="button" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50">취소</button>
+                  <button id="division-change-submit" type="button" disabled class="rounded-lg bg-[#0066CC] px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">변경하기</button>
+                </div>
+              </div>
+              <div id="division-change-message" class="mt-3 hidden rounded-lg p-3 text-sm" role="status" aria-live="polite"></div>
+            </div>
           </dl>
         </section>
 
@@ -78,6 +112,32 @@
         </section>
 
       </div>
+
+      <section id="member-committee-section" class="mt-8 rounded-xl bg-white p-6 shadow-lg md:p-8" aria-labelledby="member-committee-title">
+        <div class="flex items-center gap-3">
+          <span class="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-[#0066CC]"><i class="ri-team-line text-xl" aria-hidden="true"></i></span>
+          <div>
+            <h2 id="member-committee-title" class="text-xl font-semibold">위원회</h2>
+            <p class="mt-1 text-sm text-gray-500">참여 가능한 위원회와 가입신청 상태를 확인할 수 있습니다.</p>
+          </div>
+        </div>
+        <div id="member-committee-message" class="mt-5 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+        <div id="member-committee-list" class="mt-6 grid gap-4 md:grid-cols-2"></div>
+        <p id="member-committee-empty" class="mt-6 hidden rounded-lg bg-gray-50 p-5 text-sm text-gray-500">표시할 위원회가 없습니다.</p>
+      </section>
+
+      <section id="member-small-group-section" class="mt-8 rounded-xl bg-white p-6 shadow-lg md:p-8" aria-labelledby="member-small-group-title">
+        <div class="flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-[#0066CC]"><i class="ri-group-line text-xl" aria-hidden="true"></i></span><div><h2 id="member-small-group-title" class="text-xl font-semibold">소모임</h2><p class="mt-1 text-sm text-gray-500">참여 가능한 소모임과 가입신청 상태를 확인할 수 있습니다.</p></div></div>
+        <div id="member-small-group-message" class="mt-5 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+        <div id="member-small-group-list" class="mt-6 grid gap-4 md:grid-cols-2"></div>
+        <p id="member-small-group-empty" class="mt-6 hidden rounded-lg bg-gray-50 p-5 text-sm text-gray-500">표시할 소모임이 없습니다.</p>
+      </section>
+
+      <section id="member-community-history-section" class="mt-8 rounded-xl bg-white p-6 shadow-lg md:p-8" aria-labelledby="member-community-history-title">
+        <div class="flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-[#0066CC]"><i class="ri-history-line text-xl" aria-hidden="true"></i></span><div><h2 id="member-community-history-title" class="text-xl font-semibold">조직 활동 이력</h2><p class="mt-1 text-sm text-gray-500">위원회·소모임의 소속 및 공식 역할 이력을 확인할 수 있습니다.</p></div></div>
+        <div id="member-community-history-message" class="mt-5 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+        <div class="mt-6 grid gap-6 lg:grid-cols-2"><section><h3 class="text-lg font-semibold text-gray-900">소속 이력</h3><div id="member-community-membership-history-list" class="mt-4 space-y-3"></div><p id="member-community-membership-history-empty" class="mt-4 hidden rounded-lg bg-gray-50 p-4 text-sm text-gray-500">위원회·소모임 활동 이력이 없습니다.</p></section><section><h3 class="text-lg font-semibold text-gray-900">공식 역할 이력</h3><div id="member-community-role-history-list" class="mt-4 space-y-3"></div><p id="member-community-role-history-empty" class="mt-4 hidden rounded-lg bg-gray-50 p-4 text-sm text-gray-500">공식 역할 이력이 없습니다.</p></section></div>
+      </section>
 
       <section id="organization-management-card" class="mt-8 hidden rounded-xl bg-white p-6 shadow-lg md:p-8" aria-labelledby="organization-management-title">
         <div class="flex items-center gap-3">
@@ -126,11 +186,10 @@
         </div>
       </section>
 
-      <section class="mt-8" aria-labelledby="future-services-title">
-        <h2 id="future-services-title" class="text-xl font-semibold">회원 서비스</h2>
+      <section id="member-dues-section" class="mt-8" aria-labelledby="future-services-title">
+        <h2 id="future-services-title" class="text-xl font-semibold">회비</h2>
         <div class="mt-4 grid gap-4 md:grid-cols-3">
           <article class="rounded-xl border border-gray-200 bg-white p-6"><i class="ri-bank-card-line text-2xl text-gray-400" aria-hidden="true"></i><h3 class="mt-4 font-semibold">회비</h3><p class="mt-2 text-sm text-gray-500">서비스 준비 중</p></article>
-          <article class="rounded-xl border border-gray-200 bg-white p-6"><i class="ri-team-line text-2xl text-gray-400" aria-hidden="true"></i><h3 class="mt-4 font-semibold">위원회</h3><p class="mt-2 text-sm text-gray-500">서비스 준비 중</p></article>
         </div>
       </section>
 
@@ -151,6 +210,84 @@
     </div>
   </main>
 
+  <section id="member-committee-request-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="member-committee-request-title">
+    <div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl md:p-8">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-sm font-semibold text-[#0066CC]">COMMITTEE</p>
+          <h2 id="member-committee-request-title" class="mt-1 text-2xl font-bold">위원회 가입 신청</h2>
+        </div>
+        <button id="member-committee-request-close" type="button" class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50">닫기</button>
+      </div>
+      <div class="mt-5 rounded-lg bg-gray-50 p-4">
+        <p id="member-committee-request-name" class="font-semibold text-gray-900"></p>
+        <p id="member-committee-request-description" class="mt-2 text-sm leading-6 text-gray-600"></p>
+      </div>
+      <form id="member-committee-request-form" class="mt-5">
+        <label for="member-committee-request-message-input" class="block text-sm font-semibold text-gray-700">가입 신청 메시지 <span class="font-normal text-gray-400">(선택)</span></label>
+        <textarea id="member-committee-request-message-input" rows="5" class="mt-2 w-full resize-y rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-[#0066CC] focus:outline-none" placeholder="위원회 활동에 참여하고 싶은 이유나 관심 분야를 입력해 주세요. (선택)"></textarea>
+        <div id="member-committee-request-message" class="mt-4 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+        <div class="mt-6 flex justify-end gap-2">
+          <button id="member-committee-request-cancel" type="button" class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50">취소</button>
+          <button id="member-committee-request-submit" type="submit" class="rounded-lg bg-[#0066CC] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">신청하기</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="member-small-group-request-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="member-small-group-request-title">
+    <div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl md:p-8"><div class="flex items-start justify-between gap-4"><div><p class="text-sm font-semibold text-[#0066CC]">SMALL GROUP</p><h2 id="member-small-group-request-title" class="mt-1 text-2xl font-bold">소모임 가입 신청</h2></div><button id="member-small-group-request-close" type="button" class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50">닫기</button></div><div class="mt-5 rounded-lg bg-gray-50 p-4"><p id="member-small-group-request-name" class="font-semibold text-gray-900"></p><p id="member-small-group-request-description" class="mt-2 text-sm leading-6 text-gray-600"></p><p id="member-small-group-request-period" class="mt-2 text-sm text-gray-500"></p></div><form id="member-small-group-request-form" class="mt-5"><label for="member-small-group-request-message-input" class="block text-sm font-semibold text-gray-700">가입 신청 메시지 <span class="font-normal text-gray-400">(선택)</span></label><textarea id="member-small-group-request-message-input" rows="5" class="mt-2 w-full resize-y rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-[#0066CC] focus:outline-none" placeholder="소모임에 참여하고 싶은 이유나 관심 분야를 입력해 주세요. (선택)"></textarea><div id="member-small-group-request-message" class="mt-4 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div><div class="mt-6 flex justify-end gap-2"><button id="member-small-group-request-cancel" type="button" class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50">취소</button><button id="member-small-group-request-submit" type="submit" class="rounded-lg bg-[#0066CC] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">신청하기</button></div></form></div>
+  </section>
+
+  <section id="member-committee-requests-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="member-committee-requests-title">
+    <div class="max-h-[90vh] w-full max-w-6xl overflow-y-auto rounded-xl bg-white p-6 shadow-2xl md:p-8">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p id="member-committee-requests-name" class="text-sm font-semibold text-[#0066CC]"></p>
+          <h2 id="member-committee-requests-title" class="mt-1 text-2xl font-bold">가입신청 관리</h2>
+          <p id="member-committee-requests-role" class="mt-2 text-sm text-gray-500"></p>
+          <p id="member-committee-requests-status-notice" class="mt-2 hidden text-sm text-amber-700"></p>
+        </div>
+        <button id="member-committee-requests-close" type="button" class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50">닫기</button>
+      </div>
+      <div id="member-committee-requests-message" class="mt-5 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+      <div id="member-committee-requests-table-wrap" class="mt-5 hidden overflow-x-auto rounded-lg border border-gray-200">
+        <table class="w-full min-w-[1000px] text-left">
+          <thead class="bg-gray-50 text-sm text-gray-600"><tr><th class="px-3 py-3 font-semibold">회원번호</th><th class="px-3 py-3 font-semibold">성명</th><th class="px-3 py-3 font-semibold">이메일</th><th class="px-3 py-3 font-semibold">소속</th><th class="px-3 py-3 font-semibold">신청 메시지</th><th class="px-3 py-3 font-semibold">신청일시</th><th class="px-3 py-3 font-semibold">관리</th></tr></thead>
+          <tbody id="member-committee-requests-list" class="divide-y divide-gray-200 bg-white"></tbody>
+        </table>
+      </div>
+      <p id="member-committee-requests-empty" class="mt-5 hidden rounded-lg bg-gray-50 p-4 text-sm text-gray-500">대기 중인 가입신청이 없습니다.</p>
+    </div>
+  </section>
+
+  <section id="member-committee-reject-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="member-committee-reject-title">
+    <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-sm font-semibold text-red-600">JOIN REQUEST</p>
+          <h2 id="member-committee-reject-title" class="mt-1 text-xl font-bold">가입신청 반려</h2>
+        </div>
+        <button id="member-committee-reject-close" type="button" class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50">닫기</button>
+      </div>
+      <p class="mt-5 rounded-lg bg-gray-50 p-4 text-sm leading-6 text-gray-700">반려 후 회원은 다시 가입신청할 수 있습니다.</p>
+      <form id="member-committee-reject-form" class="mt-5">
+        <label for="member-committee-reject-note" class="block text-sm font-semibold text-gray-700">반려 사유 <span class="font-normal text-gray-400">(선택)</span></label>
+        <textarea id="member-committee-reject-note" rows="4" class="mt-2 w-full resize-y rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-[#0066CC] focus:outline-none"></textarea>
+        <div id="member-committee-reject-message" class="mt-4 hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+        <div class="mt-6 flex justify-end gap-2">
+          <button id="member-committee-reject-cancel" type="button" class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50">취소</button>
+          <button id="member-committee-reject-submit" type="submit" class="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50">반려</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="member-small-group-requests-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="member-small-group-requests-title"><div class="max-h-[90vh] w-full max-w-6xl overflow-y-auto rounded-xl bg-white p-6 shadow-2xl md:p-8"><div class="flex items-start justify-between gap-4"><div><p id="member-small-group-requests-name" class="text-sm font-semibold text-[#0066CC]"></p><h2 id="member-small-group-requests-title" class="mt-1 text-2xl font-bold">가입신청 관리</h2><p id="member-small-group-requests-period" class="mt-2 text-sm text-gray-500"></p><p id="member-small-group-requests-role" class="mt-1 text-sm text-gray-500"></p><p id="member-small-group-requests-status-notice" class="mt-2 hidden text-sm text-amber-700"></p></div><button id="member-small-group-requests-close" type="button" class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50">닫기</button></div><div id="member-small-group-requests-message" class="mt-5 hidden rounded-lg p-4 text-sm"></div><div id="member-small-group-requests-table-wrap" class="mt-5 hidden overflow-x-auto rounded-lg border border-gray-200"><table class="w-full min-w-[1000px] text-left"><thead class="bg-gray-50 text-sm text-gray-600"><tr><th class="px-3 py-3">회원번호</th><th class="px-3 py-3">성명</th><th class="px-3 py-3">이메일</th><th class="px-3 py-3">소속</th><th class="px-3 py-3">신청 메시지</th><th class="px-3 py-3">신청일시</th><th class="px-3 py-3">관리</th></tr></thead><tbody id="member-small-group-requests-list" class="divide-y divide-gray-200 bg-white"></tbody></table></div><p id="member-small-group-requests-empty" class="mt-5 hidden rounded-lg bg-gray-50 p-4 text-sm text-gray-500">대기 중인 가입신청이 없습니다.</p></div></section>
+  <section id="member-small-group-reject-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="member-small-group-reject-title"><div class="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl"><div class="flex items-start justify-between gap-4"><div><p class="text-sm font-semibold text-red-600">JOIN REQUEST</p><h2 id="member-small-group-reject-title" class="mt-1 text-xl font-bold">가입신청 반려</h2></div><button id="member-small-group-reject-close" type="button" class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50">닫기</button></div><p class="mt-5 rounded-lg bg-gray-50 p-4 text-sm leading-6 text-gray-700">반려 후 회원은 다시 가입신청할 수 있습니다.</p><form id="member-small-group-reject-form" class="mt-5"><label for="member-small-group-reject-note" class="block text-sm font-semibold text-gray-700">반려 사유 <span class="font-normal text-gray-400">(선택)</span></label><textarea id="member-small-group-reject-note" rows="4" class="mt-2 w-full resize-y rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-[#0066CC] focus:outline-none"></textarea><div id="member-small-group-reject-message" class="mt-4 hidden rounded-lg p-4 text-sm"></div><div class="mt-6 flex justify-end gap-2"><button id="member-small-group-reject-cancel" type="button" class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50">취소</button><button id="member-small-group-reject-submit" type="submit" class="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50">반려</button></div></form></div></section>
+  <section id="member-managed-leave-requests-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="member-managed-leave-requests-title"><div class="max-h-[90vh] w-full max-w-7xl overflow-y-auto rounded-xl bg-white p-6 shadow-2xl md:p-8"><div class="flex items-start justify-between gap-4"><div><p id="member-managed-leave-requests-name" class="text-sm font-semibold text-[#0066CC]"></p><h2 id="member-managed-leave-requests-title" class="mt-1 text-2xl font-bold">탈퇴신청 관리</h2><p id="member-managed-leave-requests-role" class="mt-2 text-sm text-gray-500"></p></div><button id="member-managed-leave-requests-close" type="button" class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50">닫기</button></div><div id="member-managed-leave-requests-message" class="mt-5 hidden rounded-lg p-4 text-sm"></div><div id="member-managed-leave-requests-table-wrap" class="mt-5 hidden overflow-x-auto rounded-lg border border-gray-200"><table class="w-full min-w-[1150px] text-left"><thead class="bg-gray-50 text-sm text-gray-600"><tr><th class="px-3 py-3">회원번호</th><th class="px-3 py-3">성명</th><th class="px-3 py-3">이메일</th><th class="px-3 py-3">소속</th><th class="px-3 py-3">현재 역할·직책</th><th class="px-3 py-3">탈퇴 사유/메시지</th><th class="px-3 py-3">신청일시</th><th class="px-3 py-3">관리</th></tr></thead><tbody id="member-managed-leave-requests-list" class="divide-y divide-gray-200 bg-white"></tbody></table></div><p id="member-managed-leave-requests-empty" class="mt-5 hidden rounded-lg bg-gray-50 p-4 text-sm text-gray-500">대기 중인 탈퇴신청이 없습니다.</p></div></section>
+  <section id="member-managed-leave-reject-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="member-managed-leave-reject-title"><div class="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl"><div class="flex items-start justify-between gap-4"><div><p class="text-sm font-semibold text-red-600">LEAVE REQUEST</p><h2 id="member-managed-leave-reject-title" class="mt-1 text-xl font-bold">탈퇴신청 반려</h2></div><button id="member-managed-leave-reject-close" type="button" class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-600">닫기</button></div><p class="mt-5 rounded-lg bg-gray-50 p-4 text-sm text-gray-700">반려되면 현재 소속과 역할은 그대로 유지됩니다.</p><form id="member-managed-leave-reject-form" class="mt-5"><label for="member-managed-leave-reject-note" class="block text-sm font-semibold text-gray-700">반려 사유 <span class="font-normal text-gray-400">(선택)</span></label><textarea id="member-managed-leave-reject-note" rows="4" class="mt-2 w-full resize-y rounded-lg border border-gray-300 px-4 py-3 text-sm"></textarea><div id="member-managed-leave-reject-message" class="mt-4 hidden rounded-lg p-4 text-sm"></div><div class="mt-6 flex justify-end gap-2"><button id="member-managed-leave-reject-cancel" type="button" class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-600">취소</button><button id="member-managed-leave-reject-submit" type="submit" class="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white">반려</button></div></form></div></section>
+  <section id="member-community-leave-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="member-community-leave-title"><div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl md:p-8"><div class="flex items-start justify-between gap-4"><div><p id="member-community-leave-type" class="text-sm font-semibold text-[#0066CC]"></p><h2 id="member-community-leave-title" class="mt-1 text-2xl font-bold">탈퇴 신청</h2></div><button id="member-community-leave-close" type="button" class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50">닫기</button></div><div class="mt-5 rounded-lg bg-gray-50 p-4 text-sm leading-6 text-gray-700"><p id="member-community-leave-name" class="font-semibold text-gray-900"></p><p id="member-community-leave-role" class="mt-1"></p><p id="member-community-leave-co-manager-notice" class="mt-3 hidden text-amber-700">탈퇴가 승인되면 공동운영자 역할도 종료됩니다.</p><p class="mt-3">탈퇴신청이 승인될 때까지 현재 소속과 역할은 유지됩니다.</p></div><form id="member-community-leave-form" class="mt-5"><label for="member-community-leave-message-input" class="block text-sm font-semibold text-gray-700">탈퇴 사유 또는 메시지 <span class="font-normal text-gray-400">(선택)</span></label><textarea id="member-community-leave-message-input" rows="5" class="mt-2 w-full resize-y rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-[#0066CC] focus:outline-none" placeholder="탈퇴 사유나 전달할 내용을 입력해 주세요. (선택)"></textarea><div id="member-community-leave-message" class="mt-4 hidden rounded-lg p-4 text-sm"></div><div class="mt-6 flex justify-end gap-2"><button id="member-community-leave-cancel" type="button" class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50">취소</button><button id="member-community-leave-submit" type="submit" class="rounded-lg bg-[#0066CC] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">탈퇴 신청</button></div></form></div></section>
   <footer class="mt-12 bg-gray-900 py-8 text-center text-gray-400"><p>&copy; 2025 한국커리어개발협회. All rights reserved.</p></footer>
 </body>
 </html>

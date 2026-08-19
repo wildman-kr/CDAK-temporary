@@ -115,6 +115,12 @@ Deno.serve(async (request: Request) => {
     .maybeSingle();
 
   if (tokenLookupError) {
+    console.error("existing-member-activation: token lookup failed", {
+      code: tokenLookupError.code,
+      message: tokenLookupError.message,
+      details: tokenLookupError.details,
+      hint: tokenLookupError.hint,
+    });
     return jsonResponse(origin, 500, { message: "계정 활성화 처리 중 오류가 발생했습니다." });
   }
   if (!activationToken) {
@@ -148,6 +154,11 @@ Deno.serve(async (request: Request) => {
   });
 
   if (authError || !authData.user) {
+    console.error("existing-member-activation: auth create failed", {
+      status: authError?.status,
+      code: authError?.code,
+      message: authError?.message,
+    });
     return jsonResponse(origin, 409, {
       message: "계정 활성화를 완료할 수 없습니다. 협회에 문의해 주세요.",
     });
@@ -174,6 +185,13 @@ Deno.serve(async (request: Request) => {
     .maybeSingle();
 
   if (profileUpdateError || !updatedProfile) {
+    console.error("existing-member-activation: profile update failed", {
+      code: profileUpdateError?.code,
+      message: profileUpdateError?.message,
+      details: profileUpdateError?.details,
+      hint: profileUpdateError?.hint,
+      updatedProfileFound: Boolean(updatedProfile),
+    });
     await rollbackAuthUser();
     return jsonResponse(origin, 500, { message: "계정 활성화 처리 중 오류가 발생했습니다." });
   }
@@ -188,6 +206,13 @@ Deno.serve(async (request: Request) => {
     .maybeSingle();
 
   if (tokenUpdateError || !usedToken) {
+    console.error("existing-member-activation: token update failed", {
+      code: tokenUpdateError?.code,
+      message: tokenUpdateError?.message,
+      details: tokenUpdateError?.details,
+      hint: tokenUpdateError?.hint,
+      usedTokenFound: Boolean(usedToken),
+    });
     await serverClient
       .from("profiles")
       .update({
@@ -205,5 +230,6 @@ Deno.serve(async (request: Request) => {
   return jsonResponse(origin, 200, {
     success: true,
     message: "계정 활성화가 완료되었습니다.",
+    email: profile.email,
   });
 });

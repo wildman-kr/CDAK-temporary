@@ -9,6 +9,15 @@ document.addEventListener('DOMContentLoaded', async function() {
   const tasksPanel = document.querySelector('#dashboard-tasks-panel');
   const noTasksMessage = document.querySelector('#dashboard-no-tasks');
   const inactiveTask = document.querySelector('#dashboard-inactive-task');
+  const unassignedDivisionTask = document.querySelector('#dashboard-unassigned-division-task');
+  const unassignedDivisionMembers = document.querySelector('#dashboard-unassigned-division-members');
+  const divisionAssignmentStatus = document.querySelector('#dashboard-division-assignment-status');
+  const divisionMessage = document.querySelector('#dashboard-division-message');
+  const divisionContent = document.querySelector('#dashboard-division-content');
+  const divisionDonut = document.querySelector('#dashboard-division-donut');
+  const divisionAssignedCount = document.querySelector('#dashboard-division-assigned-count');
+  const divisionLegend = document.querySelector('#dashboard-division-legend');
+  const divisionEmpty = document.querySelector('#dashboard-division-empty');
 
   const summaryFields = {
     totalMembers: document.querySelector('#dashboard-total-members'),
@@ -32,6 +41,12 @@ document.addEventListener('DOMContentLoaded', async function() {
     organizationCollected: document.querySelector('#dashboard-organization-collected'),
     inactiveExistingMembers: document.querySelector('#dashboard-inactive-existing-members')
   };
+  const DIVISION_COLORS = ['#4F7CAC', '#6F8F72', '#B38A5A', '#7D6FA3', '#4F8F8A', '#A66D75', '#6B7C93', '#8A7A5A'];
+  const UNASSIGNED_COLOR = '#CBD5E1';
+  let currentTotalMembers = 0;
+  let divisionSummaryRows = null;
+  let currentInactiveExistingMembers = null;
+  let currentUnassignedMembers = null;
 
   function logError(source, error) {
     console.error(`${source} 실패:`, {
@@ -88,30 +103,191 @@ document.addEventListener('DOMContentLoaded', async function() {
       : '-';
   }
 
+  function getDivisionRows(data) {
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray(data.items)) return data.items;
+    if (data && Array.isArray(data.rows)) return data.rows;
+    return [];
+  }
+
+  function getDivisionColor(division, index) {
+    const numericId = Number(division.division_id);
+    if (Number.isFinite(numericId)) {
+      return DIVISION_COLORS[Math.abs(Math.trunc(numericId) - 1) % DIVISION_COLORS.length];
+    }
+
+    const idText = String(division.division_id ?? index);
+    let hash = 0;
+    for (let characterIndex = 0; characterIndex < idText.length; characterIndex += 1) {
+      hash = ((hash << 5) - hash + idText.charCodeAt(characterIndex)) | 0;
+    }
+    return DIVISION_COLORS[Math.abs(hash) % DIVISION_COLORS.length];
+  }
+
+  function getRatio(count, total) {
+    return total > 0 ? (count / total) * 100 : 0;
+  }
+
+  function formatRatio(value) {
+    return `${value.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+  }
+
+  function appendDivisionLegendRow(name, count, rate, color) {
+    const row = document.createElement('div');
+    row.className = 'grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 py-3 text-sm';
+    const marker = document.createElement('span');
+    marker.className = 'h-3 w-3 rounded-full';
+    marker.style.backgroundColor = color;
+    const label = document.createElement('span');
+    label.className = 'break-words font-medium text-slate-700';
+    label.textContent = name;
+    const countElement = document.createElement('span');
+    countElement.className = 'whitespace-nowrap font-semibold text-slate-900';
+    countElement.textContent = `${count.toLocaleString('ko-KR')}명`;
+    const rateElement = document.createElement('span');
+    rateElement.className = 'w-16 whitespace-nowrap text-right text-slate-500';
+    rateElement.textContent = formatRatio(rate);
+    row.append(marker, label, countElement, rateElement);
+    divisionLegend.appendChild(row);
+  }
+
+  function renderDivisionSummary(rows) {
+    divisionLegend.replaceChildren();
+    divisionMessage.classList.add('hidden');
+
+    if (rows.length === 0) {
+      divisionContent.classList.add('hidden');
+      divisionEmpty.classList.remove('hidden');
+      currentUnassignedMembers = currentTotalMembers;
+      divisionAssignmentStatus.textContent = currentTotalMembers > 0
+        ? `분과 지정률 0.0% · 분과 선택 필요 ${currentTotalMembers.toLocaleString('ko-KR')}명`
+        : '분과 지정률 0.0%';
+      updateTasksPanel();
+      return;
+    }
+
+    const normalizedRows = rows.slice().sort(function(first, second) {
+      return String(first.division_id ?? '').localeCompare(String(second.division_id ?? ''), 'ko-KR', { numeric: true });
+    }).map(function(division, index) {
+      const parsedCount = Number(division.active_member_count);
+      return {
+        ...division,
+        memberCount: Number.isFinite(parsedCount) ? Math.max(0, parsedCount) : 0,
+        color: getDivisionColor(division, index)
+      };
+    });
+    const divisionMemberCount = normalizedRows.reduce(function(total, division) {
+      return total + division.memberCount;
+    }, 0);
+    const unassignedCount = Math.max(0, currentTotalMembers - divisionMemberCount);
+    const divisionRate = getRatio(divisionMemberCount, currentTotalMembers);
+
+    currentUnassignedMembers = unassignedCount;
+    divisionAssignmentStatus.textContent = unassignedCount > 0
+      ? `분과 지정률 ${formatRatio(divisionRate)} · 분과 선택 필요 ${unassignedCount.toLocaleString('ko-KR')}명`
+      : `분과 지정률 ${formatRatio(divisionRate)}`;
+    divisionAssignedCount.textContent = `${divisionMemberCount.toLocaleString('ko-KR')}명`;
+    updateTasksPanel();
+
+    const gradientSegments = [];
+    let currentPosition = 0;
+    const nonEmptyDivisions = normalizedRows.filter(function(division) {
+      return division.memberCount > 0;
+    });
+    nonEmptyDivisions.forEach(function(division, index) {
+      const internalRate = getRatio(division.memberCount, divisionMemberCount);
+      const endPosition = index === nonEmptyDivisions.length - 1
+        ? 100
+        : Math.min(100, currentPosition + internalRate);
+      gradientSegments.push(`${division.color} ${currentPosition}% ${endPosition}%`);
+      currentPosition = endPosition;
+    });
+
+    normalizedRows.forEach(function(division) {
+      const internalRate = getRatio(division.memberCount, divisionMemberCount);
+      appendDivisionLegendRow(
+        division.division_name || '-',
+        division.memberCount,
+        internalRate,
+        division.color
+      );
+    });
+
+    divisionDonut.style.background = gradientSegments.length > 0
+      ? `conic-gradient(${gradientSegments.join(', ')})`
+      : `conic-gradient(${UNASSIGNED_COLOR} 0% 100%)`;
+    divisionDonut.setAttribute(
+      'aria-label',
+      `분과 소속 ${divisionMemberCount}명, 분과별 구성비 도넛 차트`
+    );
+    divisionEmpty.classList.add('hidden');
+    divisionContent.classList.remove('hidden');
+  }
+
+  async function loadDivisionSummary() {
+    divisionMessage.textContent = '분과 현황을 불러오고 있습니다.';
+    divisionMessage.className = 'mt-4 rounded-lg bg-blue-50 p-4 text-sm text-blue-700';
+    divisionContent.classList.add('hidden');
+    divisionEmpty.classList.add('hidden');
+
+    try {
+      const { data, error } = await window.supabaseClient.rpc('get_admin_division_summary');
+      if (error) throw error;
+      divisionSummaryRows = getDivisionRows(data);
+      renderDivisionSummary(divisionSummaryRows);
+    } catch (error) {
+      logError('get_admin_division_summary RPC', error);
+      divisionSummaryRows = null;
+      divisionLegend.replaceChildren();
+      divisionContent.classList.add('hidden');
+      divisionEmpty.classList.add('hidden');
+      currentUnassignedMembers = null;
+      updateTasksPanel();
+      divisionAssignmentStatus.textContent = '분과 지정 현황을 확인할 수 없습니다.';
+      divisionMessage.textContent = '분과 현황을 불러오지 못했습니다.';
+      divisionMessage.className = 'mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-700';
+    }
+  }
+
   function resetSummary() {
     Object.values(summaryFields).forEach(function(element) {
       element.textContent = '-';
     });
-    updateTasksPanel(null);
+    currentTotalMembers = 0;
+    if (divisionSummaryRows !== null) renderDivisionSummary(divisionSummaryRows);
+    currentInactiveExistingMembers = null;
+    updateTasksPanel();
   }
 
-  function updateTasksPanel(value) {
-    const count = value == null || value === '' ? null : Number(value);
-    const hasValidCount = Number.isFinite(count);
-    const hasTasks = hasValidCount && count > 0;
+  function updateTasksPanel() {
+    const inactiveCount = Number(currentInactiveExistingMembers);
+    const unassignedCount = Number(currentUnassignedMembers);
+    const hasInactiveTask = currentInactiveExistingMembers != null
+      && Number.isFinite(inactiveCount)
+      && inactiveCount > 0;
+    const hasUnassignedTask = currentUnassignedMembers != null
+      && Number.isFinite(unassignedCount)
+      && unassignedCount > 0;
+    const hasTasks = hasInactiveTask || hasUnassignedTask;
+    const hasKnownCounts = currentInactiveExistingMembers != null || currentUnassignedMembers != null;
 
     tasksPanel.className = hasTasks
       ? 'mt-8 rounded-xl border border-amber-200 bg-amber-50 p-6 shadow-sm'
       : 'mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm';
-    inactiveTask.classList.toggle('hidden', !hasTasks);
+    inactiveTask.classList.toggle('hidden', !hasInactiveTask);
+    unassignedDivisionTask.classList.toggle('hidden', !hasUnassignedTask);
+    unassignedDivisionMembers.textContent = hasUnassignedTask ? `${unassignedCount.toLocaleString('ko-KR')}명` : '-';
     noTasksMessage.classList.toggle('hidden', hasTasks);
-    noTasksMessage.textContent = hasValidCount
+    noTasksMessage.textContent = hasKnownCounts
       ? '현재 처리할 업무가 없습니다.'
       : '처리 업무 현황을 확인할 수 없습니다.';
   }
 
   function renderSummary(summary) {
-    summaryFields.totalMembers.textContent = formatCount(getSummaryValue(summary, ['total_members']));
+    const totalMembers = getSummaryValue(summary, ['total_members']);
+    const parsedTotalMembers = Number(totalMembers);
+    currentTotalMembers = Number.isFinite(parsedTotalMembers) ? Math.max(0, parsedTotalMembers) : 0;
+    summaryFields.totalMembers.textContent = formatCount(totalMembers);
     summaryFields.regularMembers.textContent = formatCount(getSummaryValue(summary, ['regular_members']));
     summaryFields.juniorMembers.textContent = formatCount(getSummaryValue(summary, ['junior_members']));
     summaryFields.ordinaryMembers.textContent = formatCount(getSummaryValue(summary, ['ordinary_members']));
@@ -134,7 +310,9 @@ document.addEventListener('DOMContentLoaded', async function() {
     summaryFields.organizationCollected.textContent = formatAmount(getSummaryValue(summary, ['organization_total_collected']));
     const inactiveExistingMembers = getSummaryValue(summary, ['legacy_inactive_members']);
     summaryFields.inactiveExistingMembers.textContent = formatCount(inactiveExistingMembers);
-    updateTasksPanel(inactiveExistingMembers);
+    currentInactiveExistingMembers = inactiveExistingMembers;
+    updateTasksPanel();
+    if (divisionSummaryRows !== null) renderDivisionSummary(divisionSummaryRows);
   }
 
   async function loadDashboardSummary() {
@@ -202,7 +380,10 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
 
     contentView.classList.remove('hidden');
-    await loadDashboardSummary();
+    await Promise.all([
+      loadDashboardSummary(),
+      loadDivisionSummary()
+    ]);
   } catch (error) {
     logError('관리자 대시보드 접근 확인', error);
     loadingView.classList.add('hidden');

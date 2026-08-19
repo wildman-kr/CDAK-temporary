@@ -13,10 +13,28 @@ document.addEventListener('DOMContentLoaded', async function() {
   const memberTableWrap = document.querySelector('#admin-member-table-wrap');
   const memberList = document.querySelector('#admin-member-list');
   const memberEmpty = document.querySelector('#admin-member-empty');
+  const memberSelectAll = document.querySelector('#admin-member-select-all');
+  const memberSelectInactiveButton = document.querySelector('#admin-member-select-inactive-button');
+  const memberBulkActivationButton = document.querySelector('#admin-member-bulk-activation-button');
+  const memberActivationProgress = document.querySelector('#admin-member-activation-progress');
+  const memberActivationProgressTitle = document.querySelector('#admin-member-activation-progress-title');
+  const memberActivationProgressMessage = document.querySelector('#admin-member-activation-progress-message');
+  const memberActivationProgressTotal = document.querySelector('#admin-member-activation-total');
+  const memberActivationProgressSuccess = document.querySelector('#admin-member-activation-success');
+  const memberActivationProgressFailure = document.querySelector('#admin-member-activation-failure');
+  const memberActivationProgressRemaining = document.querySelector('#admin-member-activation-remaining');
+  const memberActivationStopButton = document.querySelector('#admin-member-activation-stop-button');
+  const memberActivationRetryButton = document.querySelector('#admin-member-activation-retry-button');
   const memberDetail = document.querySelector('#admin-member-detail');
   const memberDetailClose = document.querySelector('#admin-member-detail-close');
   const memberDetailMessage = document.querySelector('#admin-member-detail-message');
   const memberDetailList = document.querySelector('#admin-member-detail-list');
+  const memberActivationSection = document.querySelector('#admin-member-activation');
+  const memberActivationStatus = document.querySelector('#admin-member-activation-status');
+  const memberActivationCount = document.querySelector('#admin-member-activation-count');
+  const memberActivationSentAt = document.querySelector('#admin-member-activation-sent-at');
+  const memberActivationSendButton = document.querySelector('#admin-member-activation-send-button');
+  const memberActivationMessage = document.querySelector('#admin-member-activation-message');
   const memberDuesSection = document.querySelector('#admin-member-dues');
   const memberDuesYearSelect = document.querySelector('#admin-member-dues-year');
   const memberDuesMessage = document.querySelector('#admin-member-dues-message');
@@ -53,6 +71,11 @@ document.addEventListener('DOMContentLoaded', async function() {
   const ORGANIZATION_DUES_YEAR = new Date().getFullYear();
   let currentDetailProfileId = null;
   let currentMemberListOffset = 0;
+  let memberListRowsByProfileId = new Map();
+  const selectedActivationMembers = new Map();
+  let bulkActivationRunning = false;
+  let bulkActivationStopRequested = false;
+  let failedActivationMembers = [];
   let currentOrganizationListOffset = 0;
   let organizationTotalCount = 0;
   let currentDetailOrganizationId = null;
@@ -70,6 +93,66 @@ document.addEventListener('DOMContentLoaded', async function() {
     if (data && Array.isArray(data.items)) return data.items;
     if (data && Array.isArray(data.rows)) return data.rows;
     return [];
+  }
+
+  function canSendActivationEmail(member) {
+    const activationStatus = member.activation_status;
+    const isLegacyMember = member.legacy_imported === true
+      || activationStatus === '기존회원 · 미활성';
+    const hasAuthUserId = Object.prototype.hasOwnProperty.call(member, 'auth_user_id');
+    const hasNoAuthUserId = hasAuthUserId && (member.auth_user_id == null || member.auth_user_id === '');
+    const isInactive = activationStatus === '기존회원 · 미활성'
+      || member.is_activated === false
+      || hasNoAuthUserId;
+    const hasEmail = typeof member.email === 'string' && member.email.trim().length > 0;
+    return isLegacyMember && isInactive && hasEmail && member.profile_id != null;
+  }
+
+  function getVisibleEligibleActivationMembers() {
+    return Array.from(memberListRowsByProfileId.values()).filter(canSendActivationEmail);
+  }
+
+  function updateActivationSelectionUi() {
+    const selectedCount = selectedActivationMembers.size;
+    const visibleEligibleMembers = getVisibleEligibleActivationMembers();
+    const visibleSelectedCount = visibleEligibleMembers.filter(function(member) {
+      return selectedActivationMembers.has(String(member.profile_id));
+    }).length;
+
+    memberBulkActivationButton.textContent = `선택회원 활성화 메일 발송 (${selectedCount}명)`;
+    memberBulkActivationButton.classList.toggle('hidden', selectedCount === 0);
+    memberBulkActivationButton.disabled = bulkActivationRunning;
+    memberSelectInactiveButton.disabled = bulkActivationRunning || visibleEligibleMembers.length === 0;
+    memberSelectAll.disabled = bulkActivationRunning || visibleEligibleMembers.length === 0;
+    memberSelectAll.checked = visibleEligibleMembers.length > 0
+      && visibleSelectedCount === visibleEligibleMembers.length;
+    memberSelectAll.indeterminate = visibleSelectedCount > 0
+      && visibleSelectedCount < visibleEligibleMembers.length;
+
+    memberList.querySelectorAll('input[data-activation-profile-id]').forEach(function(checkbox) {
+      checkbox.checked = selectedActivationMembers.has(checkbox.dataset.activationProfileId);
+      checkbox.disabled = bulkActivationRunning;
+    });
+  }
+
+  function clearActivationSelection() {
+    selectedActivationMembers.clear();
+    updateActivationSelectionUi();
+  }
+
+  function setActivationProgress(total, success, failure, remaining, message) {
+    memberActivationProgress.classList.remove('hidden');
+    memberActivationProgressTotal.textContent = `${total}명`;
+    memberActivationProgressSuccess.textContent = `${success}명`;
+    memberActivationProgressFailure.textContent = `${failure}명`;
+    memberActivationProgressRemaining.textContent = `${remaining}명`;
+    memberActivationProgressMessage.textContent = message;
+  }
+
+  function waitForActivationInterval() {
+    return new Promise(function(resolve) {
+      window.setTimeout(resolve, 3000);
+    });
   }
 
   function showMemberError(text) {
@@ -95,6 +178,79 @@ document.addEventListener('DOMContentLoaded', async function() {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}.${month}.${day}`;
+  }
+
+  function showActivationMessage(text, type) {
+    memberActivationMessage.textContent = text;
+    memberActivationMessage.className = type === 'error'
+      ? 'mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-700'
+      : 'mt-4 rounded-lg bg-green-50 p-4 text-sm text-green-700';
+  }
+
+  function resetMemberActivation() {
+    memberActivationSection.classList.add('hidden');
+    memberActivationStatus.textContent = '-';
+    memberActivationCount.textContent = '-';
+    memberActivationSentAt.textContent = '-';
+    memberActivationSendButton.classList.add('hidden');
+    memberActivationSendButton.disabled = false;
+    memberActivationMessage.classList.add('hidden');
+  }
+
+  function renderMemberActivation(member, listMember) {
+    resetMemberActivation();
+
+    const activationStatus = member.activation_status ?? listMember?.activation_status;
+    const isLegacyMember = member.legacy_imported === true
+      || listMember?.legacy_imported === true
+      || activationStatus === '기존회원 · 미활성'
+      || activationStatus === '기존회원 · 활성완료';
+    if (!isLegacyMember) return;
+
+    const hasAuthUserId = Object.prototype.hasOwnProperty.call(member, 'auth_user_id');
+    const hasNoAuthUserId = hasAuthUserId && (member.auth_user_id == null || member.auth_user_id === '');
+    const isInactive = activationStatus === '기존회원 · 미활성'
+      || member.is_activated === false
+      || hasNoAuthUserId;
+    const sendCount = Number(member.activation_email_send_count ?? listMember?.activation_email_send_count);
+    const normalizedSendCount = Number.isFinite(sendCount) && sendCount > 0 ? sendCount : 0;
+    const sentAt = member.activation_email_sent_at ?? listMember?.activation_email_sent_at;
+
+    memberActivationSection.classList.remove('hidden');
+    memberActivationStatus.textContent = isInactive ? '기존회원 · 미활성' : '기존회원 · 활성완료';
+    memberActivationCount.textContent = `${normalizedSendCount}회`;
+    memberActivationSentAt.textContent = sentAt
+      ? formatJoinedAt(sentAt)
+      : '-';
+
+    if (isInactive) {
+      memberActivationSendButton.textContent = normalizedSendCount === 0
+        ? '활성화 메일 발송'
+        : '활성화 메일 재발송';
+      memberActivationSendButton.classList.remove('hidden');
+    }
+  }
+
+  async function getFunctionErrorMessage(error, data) {
+    if (data && typeof data.message === 'string' && data.message.trim()) {
+      return data.message.trim();
+    }
+
+    const context = error && error.context;
+    if (context instanceof Response) {
+      try {
+        const body = await context.clone().json();
+        if (body && typeof body.message === 'string' && body.message.trim()) {
+          return body.message.trim();
+        }
+      } catch {
+        // The response did not contain a JSON error body.
+      }
+    }
+
+    return error && typeof error.message === 'string' && error.message.trim()
+      ? error.message.trim()
+      : '활성화 메일 발송 중 오류가 발생했습니다.';
   }
 
   function initializeDuesYearOptions() {
@@ -203,7 +359,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
   }
 
-  function renderMemberDetail(member) {
+  function renderMemberDetail(member, listMember) {
     const organizationRole = member.organization_role === 'representative'
       ? '대표담당자'
       : member.organization_role === 'member'
@@ -241,11 +397,13 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     memberDetailMessage.classList.add('hidden');
     memberDetailList.classList.remove('hidden');
+    renderMemberActivation(member, listMember);
   }
 
   async function loadMemberDetail(profileId) {
     currentDetailProfileId = profileId;
     memberDetail.classList.remove('hidden');
+    resetMemberActivation();
     memberDuesSection.classList.add('hidden');
     memberDuesYearSelect.value = String(new Date().getFullYear());
     resetDuesStatus();
@@ -263,7 +421,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
       const member = Array.isArray(data) ? data[0] : data;
       if (!member) throw new Error('회원 상세정보가 없습니다.');
-      renderMemberDetail(member);
+      renderMemberDetail(member, memberListRowsByProfileId.get(String(profileId)));
       await loadMemberDuesStatus(profileId);
     } catch (error) {
       logError('get_admin_member_detail RPC', error);
@@ -271,16 +429,35 @@ document.addEventListener('DOMContentLoaded', async function() {
       memberDetailList.classList.add('hidden');
       memberDetailMessage.textContent = '회원 상세정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
       memberDetailMessage.className = 'mt-5 rounded-lg bg-red-50 p-4 text-sm text-red-700';
+      resetMemberActivation();
       memberDuesSection.classList.add('hidden');
     }
   }
 
   function renderMemberList(rows, totalCount) {
     memberList.replaceChildren();
+    memberListRowsByProfileId = new Map();
     memberTotalCount.textContent = String(totalCount);
 
     rows.forEach(function(member) {
+      if (member.profile_id != null) {
+        memberListRowsByProfileId.set(String(member.profile_id), member);
+      }
       const row = document.createElement('tr');
+      const selectCell = document.createElement('td');
+      selectCell.className = 'px-3 py-4 text-center';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'h-4 w-4 rounded border-slate-300 text-[#0066CC] focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-30';
+      if (canSendActivationEmail(member)) {
+        checkbox.dataset.activationProfileId = String(member.profile_id);
+        checkbox.setAttribute('aria-label', `${member.name || '회원'} 활성화 메일 발송 선택`);
+      } else {
+        checkbox.disabled = true;
+        checkbox.setAttribute('aria-label', `${member.name || '회원'} 활성화 메일 발송 대상 아님`);
+      }
+      selectCell.appendChild(checkbox);
+      row.appendChild(selectCell);
       const values = [
         member.member_number,
         member.name,
@@ -314,6 +491,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     memberTableWrap.classList.toggle('hidden', rows.length === 0);
     memberEmpty.classList.toggle('hidden', rows.length > 0);
+    updateActivationSelectionUi();
   }
 
   async function loadMemberList(searchTerm, offset = 0) {
@@ -350,6 +528,104 @@ document.addEventListener('DOMContentLoaded', async function() {
       memberSearchButton.disabled = false;
       memberSearchButton.textContent = '검색';
     }
+  }
+
+  async function runActivationEmailBatch(members) {
+    if (bulkActivationRunning || members.length === 0) return;
+    if (members.length > 100) {
+      showMemberError('한 번에 최대 100명까지 발송할 수 있습니다. 나누어 발송해 주세요.');
+      return;
+    }
+
+    bulkActivationRunning = true;
+    bulkActivationStopRequested = false;
+    failedActivationMembers = [];
+    let successCount = 0;
+    let failureCount = 0;
+    let processedCount = 0;
+    const totalCount = members.length;
+
+    memberActivationProgressTitle.textContent = '활성화 메일 발송 중';
+    memberActivationStopButton.textContent = '발송 중지';
+    memberActivationStopButton.disabled = false;
+    memberActivationStopButton.classList.remove('hidden');
+    memberActivationRetryButton.classList.add('hidden');
+    updateActivationSelectionUi();
+    setActivationProgress(totalCount, 0, 0, totalCount, '발송을 시작합니다.');
+
+    for (let index = 0; index < members.length; index += 1) {
+      if (bulkActivationStopRequested) break;
+      if (index > 0) {
+        await waitForActivationInterval();
+        if (bulkActivationStopRequested) break;
+      }
+
+      const member = members[index];
+      setActivationProgress(
+        totalCount,
+        successCount,
+        failureCount,
+        totalCount - processedCount,
+        `${member.name || '회원'}님의 활성화 메일을 발송하고 있습니다. (${processedCount + 1} / ${totalCount})`
+      );
+
+      try {
+        const { data, error } = await window.supabaseClient.functions.invoke(
+          'send-existing-member-activation',
+          {
+            body: {
+              profile_id: member.profile_id
+            }
+          }
+        );
+
+        if (error || data?.success !== true) {
+          throw new Error(await getFunctionErrorMessage(error, data));
+        }
+        successCount += 1;
+      } catch (error) {
+        failureCount += 1;
+        failedActivationMembers.push({
+          profile_id: member.profile_id,
+          name: member.name,
+          message: error && error.message
+            ? error.message
+            : '활성화 메일 발송 중 오류가 발생했습니다.'
+        });
+        logError('send-existing-member-activation 일괄 발송', error);
+      }
+
+      processedCount += 1;
+      setActivationProgress(
+        totalCount,
+        successCount,
+        failureCount,
+        totalCount - processedCount,
+        `${processedCount} / ${totalCount}명 처리`
+      );
+    }
+
+    const unsentCount = totalCount - processedCount;
+    const wasStopped = bulkActivationStopRequested && unsentCount > 0;
+    bulkActivationRunning = false;
+    bulkActivationStopRequested = false;
+    memberActivationStopButton.classList.add('hidden');
+    memberActivationStopButton.disabled = false;
+    memberActivationProgressTitle.textContent = wasStopped
+      ? '활성화 메일 발송 중지'
+      : '활성화 메일 발송 완료';
+    setActivationProgress(
+      totalCount,
+      successCount,
+      failureCount,
+      unsentCount,
+      wasStopped
+        ? `발송을 중지했습니다. 성공 ${successCount}명 / 실패 ${failureCount}명 / 미발송 ${unsentCount}명`
+        : `활성화 메일 발송을 완료했습니다. 성공 ${successCount}명 / 실패 ${failureCount}명`
+    );
+    memberActivationRetryButton.classList.toggle('hidden', failedActivationMembers.length === 0);
+    clearActivationSelection();
+    await loadMemberList(memberSearchInput.value.trim(), currentMemberListOffset);
   }
 
   function showOrganizationError(text) {
@@ -672,6 +948,64 @@ document.addEventListener('DOMContentLoaded', async function() {
       currentOrganizationListOffset + ORGANIZATION_PAGE_SIZE
     );
   });
+  memberList.addEventListener('change', function(event) {
+    const checkbox = event.target.closest('input[data-activation-profile-id]');
+    if (!checkbox || bulkActivationRunning) return;
+    const profileId = checkbox.dataset.activationProfileId;
+    const member = memberListRowsByProfileId.get(profileId);
+    if (!member || !canSendActivationEmail(member)) return;
+
+    if (checkbox.checked) {
+      selectedActivationMembers.set(profileId, member);
+    } else {
+      selectedActivationMembers.delete(profileId);
+    }
+    updateActivationSelectionUi();
+  });
+  memberSelectAll.addEventListener('change', function() {
+    if (bulkActivationRunning) return;
+    getVisibleEligibleActivationMembers().forEach(function(member) {
+      const profileId = String(member.profile_id);
+      if (memberSelectAll.checked) {
+        selectedActivationMembers.set(profileId, member);
+      } else {
+        selectedActivationMembers.delete(profileId);
+      }
+    });
+    updateActivationSelectionUi();
+  });
+  memberSelectInactiveButton.addEventListener('click', function() {
+    if (bulkActivationRunning) return;
+    selectedActivationMembers.clear();
+    getVisibleEligibleActivationMembers().forEach(function(member) {
+      selectedActivationMembers.set(String(member.profile_id), member);
+    });
+    updateActivationSelectionUi();
+  });
+  memberBulkActivationButton.addEventListener('click', async function() {
+    if (bulkActivationRunning) return;
+    const members = Array.from(selectedActivationMembers.values());
+    if (members.length > 100) {
+      showMemberError('한 번에 최대 100명까지 발송할 수 있습니다. 나누어 발송해 주세요.');
+      return;
+    }
+    if (members.length === 0) return;
+
+    const confirmed = window.confirm(`선택한 ${members.length}명에게 활성화 메일을 순차 발송합니다. 진행할까요?`);
+    if (!confirmed) return;
+    await runActivationEmailBatch(members);
+  });
+  memberActivationStopButton.addEventListener('click', function() {
+    if (!bulkActivationRunning) return;
+    bulkActivationStopRequested = true;
+    memberActivationStopButton.disabled = true;
+    memberActivationStopButton.textContent = '중지 요청됨';
+  });
+  memberActivationRetryButton.addEventListener('click', async function() {
+    if (bulkActivationRunning || failedActivationMembers.length === 0) return;
+    const retryMembers = failedActivationMembers.slice(0, 100);
+    await runActivationEmailBatch(retryMembers);
+  });
   memberList.addEventListener('click', async function(event) {
     const nameButton = event.target.closest('button[data-profile-id]');
     if (!nameButton) return;
@@ -682,9 +1016,50 @@ document.addEventListener('DOMContentLoaded', async function() {
     memberDetail.classList.add('hidden');
     memberDetailMessage.classList.add('hidden');
     memberDetailList.replaceChildren();
+    resetMemberActivation();
     memberDuesSection.classList.add('hidden');
     memberDuesMessage.classList.add('hidden');
     resetDuesStatus();
+  });
+  memberActivationSendButton.addEventListener('click', async function() {
+    if (currentDetailProfileId == null || memberActivationSendButton.disabled) return;
+
+    const profileId = currentDetailProfileId;
+    const idleButtonText = memberActivationSendButton.textContent;
+    memberActivationSendButton.disabled = true;
+    memberActivationSendButton.textContent = '발송 중...';
+    memberActivationMessage.classList.add('hidden');
+
+    try {
+      const { data, error } = await window.supabaseClient.functions.invoke(
+        'send-existing-member-activation',
+        {
+          body: {
+            profile_id: profileId
+          }
+        }
+      );
+
+      if (error || data?.success !== true) {
+        throw new Error(await getFunctionErrorMessage(error, data));
+      }
+
+      await loadMemberList(memberSearchInput.value.trim(), currentMemberListOffset);
+      await loadMemberDetail(profileId);
+      if (String(currentDetailProfileId) === String(profileId)) {
+        showActivationMessage('활성화 메일을 발송했습니다.', 'success');
+      }
+    } catch (error) {
+      logError('send-existing-member-activation Edge Function', error);
+      if (String(currentDetailProfileId) === String(profileId)) {
+        showActivationMessage(
+          error && error.message ? error.message : '활성화 메일 발송 중 오류가 발생했습니다.',
+          'error'
+        );
+        memberActivationSendButton.disabled = false;
+        memberActivationSendButton.textContent = idleButtonText;
+      }
+    }
   });
   memberDuesYearSelect.addEventListener('change', async function() {
     if (currentDetailProfileId == null) return;
@@ -729,9 +1104,11 @@ document.addEventListener('DOMContentLoaded', async function() {
   });
   memberSearchForm.addEventListener('submit', async function(event) {
     event.preventDefault();
+    clearActivationSelection();
     await loadMemberList(memberSearchInput.value.trim(), 0);
   });
   memberScopeSelect.addEventListener('change', async function() {
+    clearActivationSelection();
     await loadMemberList(memberSearchInput.value.trim(), 0);
   });
 

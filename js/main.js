@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const signupButton = document.querySelector('#home-signup-button');
 
   function updateAuthMenu(session) {
-    if (!authLink || !signupButton) {
+    if (!authLink) {
       return;
     }
 
@@ -37,16 +37,22 @@ document.addEventListener('DOMContentLoaded', function() {
       authLink.innerHTML = '<i class="ri-user-line text-base" aria-hidden="true"></i><span>My CDAK</span>';
       authLink.href = 'member-dashboard.html';
       authLink.className = 'invisible inline-flex h-9 items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3.5 text-sm font-semibold text-gray-700 transition hover:border-gray-400 hover:bg-gray-50';
-      signupButton.classList.add('hidden');
+      if (signupButton) {
+        signupButton.classList.add('hidden');
+      }
     } else {
       authLink.textContent = '로그인';
       authLink.href = 'login.html';
       authLink.className = 'invisible text-gray-600 hover:text-primary';
-      signupButton.classList.remove('hidden');
+      if (signupButton) {
+        signupButton.classList.remove('hidden');
+      }
     }
 
     authLink.classList.remove('invisible');
-    signupButton.classList.remove('invisible');
+    if (signupButton) {
+      signupButton.classList.remove('invisible');
+    }
   }
 
   if (window.supabaseClient) {

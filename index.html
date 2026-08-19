@@ -13,6 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
   <script src="js/main.js"></script>
+  <script defer src="js/notices-home.js"></script>
 </head>
 <body class="bg-white">
 <header class="fixed w-full bg-white shadow-sm z-50">
@@ -25,7 +26,7 @@
         <span class="text-gray-600 hidden md:inline">한국커리어개발협회</span>
       </div>
       <nav class="hidden md:flex items-center space-x-8">
-        <a href="#latest-news" class="text-gray-600 hover:text-primary">공지 및 새 소식</a>
+        <a href="notices.html" class="text-gray-600 hover:text-primary">공지사항</a>
         <a href="#past-events" class="text-gray-600 hover:text-primary">지난 행사</a>
         <a href="#about" class="text-gray-600 hover:text-primary">소개</a>
         <a href="#services" class="text-gray-600 hover:text-primary">서비스</a>
@@ -75,16 +76,20 @@
 
   <section id="latest-news" class="py-20 bg-white scroll-mt-24">
     <div class="container mx-auto px-4">
-      <h2 class="text-3xl font-bold text-center mb-16">공지 및 새 소식</h2>
-
-      <!-- 소식 없음 메시지 -->
-      <div class="text-center py-16">
-        <div class="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-full mb-6">
-          <i class="ri-information-line text-gray-400 text-4xl"></i>
+      <div class="flex flex-col items-center justify-between gap-4 mb-10 sm:flex-row">
+        <div>
+          <p class="text-sm font-medium text-primary mb-1">CDAK NOTICE</p>
+          <h2 class="text-3xl font-bold">공지사항</h2>
         </div>
-        <p class="text-xl text-gray-500 mb-2">현재 등록된 소식이 없습니다</p>
-        <p class="text-sm text-gray-400">새로운 소식이 등록되면 이곳에 표시됩니다</p>
+        <a href="notices.html" class="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+          전체 공지 보기 <i class="ri-arrow-right-line" aria-hidden="true"></i>
+        </a>
       </div>
+
+      <div id="home-notice-list" class="rounded-xl border border-gray-200 divide-y divide-gray-100 bg-white" aria-live="polite">
+        <div class="px-5 py-10 text-center text-sm text-gray-500">공지사항을 불러오는 중입니다.</div>
+      </div>
+      <p id="home-notice-message" class="hidden mt-4 text-center text-sm text-gray-500"></p>
 
       <!-- 주석처리된 뉴스 카드 1 -->
       <!--

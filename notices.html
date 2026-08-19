@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공지사항 | 한국커리어개발협회</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/main.js"></script>
+  <script defer src="js/notices.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <header class="fixed w-full bg-white shadow-sm z-50">
+    <div class="container mx-auto px-4">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center space-x-4">
+          <a href="index.html" class="h-12">
+            <img src="https://static.readdy.ai/image/6cd4135abdfb67e2a873a33c17c7f2d0/10bc489db0a3d6cf4bf0e4b02a24a7ee.png" alt="CDAK Logo" class="h-full">
+          </a>
+          <span class="text-gray-600 hidden md:inline">한국커리어개발협회</span>
+        </div>
+        <nav class="hidden md:flex items-center space-x-8">
+          <a href="index.html" class="text-gray-600 hover:text-primary">홈</a>
+          <a href="notices.html" class="font-semibold text-primary" aria-current="page">공지사항</a>
+          <a id="home-auth-link" href="login.html" class="invisible text-gray-600 hover:text-primary">로그인</a>
+        </nav>
+        <button class="md:hidden w-10 h-10 flex items-center justify-center" type="button" aria-label="메뉴 열기">
+          <i class="ri-menu-line text-2xl"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="min-h-screen pt-16">
+    <section class="border-b border-blue-100 bg-gradient-to-r from-primary/5 to-blue-50 py-14 sm:py-16">
+      <div class="container mx-auto px-4">
+        <p class="mb-2 text-sm font-semibold text-primary">CDAK NOTICE</p>
+        <h1 class="text-3xl font-bold sm:text-4xl">공지사항</h1>
+        <p class="mt-4 text-gray-600">한국커리어개발협회의 주요 소식과 안내를 확인하세요.</p>
+      </div>
+    </section>
+
+    <section class="py-10 sm:py-14">
+      <div class="container mx-auto max-w-5xl px-4">
+        <div class="mb-4 flex items-center justify-between text-sm text-gray-500">
+          <span>중요 공지와 최신 게시 순으로 표시됩니다.</span>
+          <span class="hidden sm:inline">최근 50건</span>
+        </div>
+        <div id="notice-list" class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm" aria-live="polite">
+          <div class="px-5 py-14 text-center text-sm text-gray-500">공지사항을 불러오는 중입니다.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-gray-900 py-12 text-white">
+    <div class="container mx-auto px-4 text-center">
+      <p class="text-gray-400">&copy; 2025 한국커리어개발협회. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

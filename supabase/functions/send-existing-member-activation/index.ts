@@ -175,12 +175,11 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(origin, 400, { message: "등록된 이메일이 없는 회원입니다." });
   }
 
-  const smtpHost = Deno.env.get("SMTP_HOST");
-  const smtpPort = Number(Deno.env.get("SMTP_PORT"));
-  const smtpUser = Deno.env.get("SMTP_USER");
-  const smtpPass = Deno.env.get("SMTP_PASS");
-  const smtpFrom = Deno.env.get("SMTP_FROM");
-  if (!smtpHost || !Number.isInteger(smtpPort) || smtpPort <= 0 || !smtpUser || !smtpPass || !smtpFrom) {
+  const smtpHost = Deno.env.get("GMAIL_SMTP_HOST");
+  const smtpPort = Number(Deno.env.get("GMAIL_SMTP_PORT"));
+  const smtpUser = Deno.env.get("GMAIL_SMTP_USER");
+  const smtpPass = Deno.env.get("GMAIL_SMTP_PASSWORD");
+  if (!smtpHost || !Number.isInteger(smtpPort) || smtpPort <= 0 || !smtpUser || !smtpPass) {
     return jsonResponse(origin, 500, { message: "메일 발송 설정을 확인할 수 없습니다." });
   }
 
@@ -214,7 +213,7 @@ Deno.serve(async (request: Request) => {
     });
 
     await transporter.sendMail({
-      from: smtpFrom,
+      from: smtpUser,
       to: email,
       subject: "[CDAK] 기존회원 계정 활성화 안내",
       text: `${memberName} 회원님,\n\n한국커리어개발협회 기존회원 계정 활성화 안내입니다.\n아래 링크에서 계정을 활성화해 주세요.\n\n${activationUrl}\n\n이 링크는 72시간 동안 유효합니다.\n본인이 요청하지 않은 경우 한국커리어개발협회로 문의해 주세요.`,
